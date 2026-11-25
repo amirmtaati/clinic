@@ -1,0 +1,12 @@
+target/
+node_modules/
+out/
+.next/
+dist/
+*.db
+*.db-wal
+*.db-shm
+*.lic
+.env
+spikes/*/target/
+spikes/*/node_modules/

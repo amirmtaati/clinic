@@ -1,0 +1,12 @@
+[package]
+name = "clinic-license"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "license format, verification, machine fingerprint and lock state machine"
+
+[lints]
+workspace = true
+
+[dependencies]
