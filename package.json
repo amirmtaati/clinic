@@ -10,6 +10,8 @@
     "format:check": "pnpm -r run format:check",
     "test": "pnpm -r run test",
     "build:desktop": "pnpm --workspace-concurrency=1 --filter \"@clinic/clinic-*\" run build",
+    "start:clinic": "pnpm --filter @clinic/clinic-app run build && node scripts/run-desktop.mjs clinic-app",
+    "start:installer": "pnpm --filter @clinic/clinic-installer run build && node scripts/run-desktop.mjs clinic-installer",
     "test:e2e": "node scripts/test-desktop.mjs"
   }
 }
