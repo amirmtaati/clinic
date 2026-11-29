@@ -111,6 +111,12 @@ Mark uncertain wording `REVIEW-FA`.
 | Export | خروجی | |
 | License | مجوز | |
 | About | درباره | |
+| Dental Clinic Management | مدیریت مطب دندان‌پزشکی | Clinic App name |
+| Clinic Software Setup | راه‌اندازی نرم‌افزار مطب | Installer name |
+| Page Not Found | صفحه پیدا نشد | Navigation error |
+| Return Home | بازگشت به صفحه اصلی | Navigation recovery |
+| Unexpected Error | خطای پیش‌بینی‌نشده | App fallback |
+| Try Again | تلاش دوباره | Error recovery |
 
 ## License & Lock States
 

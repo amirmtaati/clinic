@@ -16,6 +16,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   RUSTFLAGS: "-D warnings"
+  NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
   rust:
@@ -35,7 +36,22 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential curl wget file pkg-config libssl-dev libxdo-dev \
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
-            libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+            libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev \
+            webkit2gtk-driver xvfb xauth dbus-x11
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Export both desktop frontends
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build:desktop
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -47,10 +63,25 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: cargo clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 
       - name: cargo test
-        run: cargo test --workspace --all-features
+        run: cargo test --locked --workspace --all-features
+
+      - name: Build the two native binaries
+        run: cargo build --locked --bin clinic-app --bin clinic-installer
+
+      - uses: taiki-e/install-action@v2
+        if: runner.os == 'Linux'
+        with:
+          tool: tauri-driver
+          fallback: cargo-install
+
+      - name: Verify the packaged web assets inside Tauri
+        if: runner.os == 'Linux'
+        run: >
+          dbus-run-session -- xvfb-run -a
+          pnpm run test:e2e target/debug/clinic-app target/debug/clinic-installer
 
   coverage:
     name: coverage (core, i18n, license)

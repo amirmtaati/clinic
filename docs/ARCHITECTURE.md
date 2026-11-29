@@ -67,6 +67,15 @@ clinic-license                  ← license format, state machine
 - Font: Vazirmatn (bundled locally, no network loading)
 - Persian digits in display; ASCII in storage/IPC
 
+## Desktop Startup
+
+Each `apps/*/web` workspace exports to `out/`. Its sibling `src-tauri` binary
+embeds that export and loads it via Tauri's asset protocol. Both layouts apply
+`lang="fa"` and `dir="rtl"`, use the shared shell and theme provider, and load
+the bundled fonts. The WebViews use a local-only content security policy.
+Tauri hashes the inline scripts in the static Next.js export. The shells
+declare zero IPC capabilities.
+
 ## License Lock Architecture (SPEC §8.5)
 - DB encryption key (DEK) wrapped by KEK = HKDF(license.seed, "clinic-db-kek")
 - Without a valid, signed license → DB cannot open
@@ -75,4 +84,4 @@ clinic-license                  ← license format, state machine
 
 ## Milestones
 M0 → M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8 (see SPEC §11)
-Current: **Step 0 complete, proceeding to Step 1 spikes**
+See [PROGRESS.md](../PROGRESS.md) for current status.

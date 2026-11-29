@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "مدیریت مطب دندان‌پزشکی",
+  "identifier": "com.amirmtaati.clinic",
+  "version": "0.1.0",
+  "build": {
+    "frontendDist": "../web/out"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "مدیریت مطب دندان‌پزشکی",
+        "width": 1100,
+        "height": 700,
+        "minWidth": 1100,
+        "minHeight": 700
+      }
+    ],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../../icons/icon.png",
+      "../../icons/icon.ico"
+    ]
+  }
+}

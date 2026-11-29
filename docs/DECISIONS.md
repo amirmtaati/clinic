@@ -44,3 +44,13 @@
 ## ADR-010: Grace / read-only durations (SPEC §8.6)
 **Decision**: Grace period = 7 days post-expiry. Pre-expiry warning banner = 14 days. Configuration constants in `clinic-license`.  
 **Rationale**: Specified in SPEC §8.6. Documented here per SPEC requirement.
+
+## ADR-011: Static exports inside the M0 desktop shells (SPEC §3.3)
+
+Use the workspace's Next.js and Tailwind frontend stack, including the
+already-prototyped Next.js 16 line and Tailwind's first-party PostCSS
+adapter. Keep the two binaries in the root Cargo workspace. Depend on
+`tauri` and `tauri-build` for the desktop runtime and asset embedding.
+Each binary uses the custom asset protocol with a default-deny CSP, with
+Tauri's automatic inline-script hashing for the Next.js bootstrap.
+Tauri WebDriver exercises the actual assets in Linux CI.

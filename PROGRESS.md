@@ -7,6 +7,12 @@ an RTL context, bundled fonts, and a Persian catalog. Its package checks run
 type checking, format checking, linting, and component tests. The Cargo
 workspace and cross-platform CI configuration are already in the repository.
 
+The clinic and installer shells embed their static Next.js exports in Tauri.
+Both start with a Persian RTL screen and the shared theme switch. Linux CI
+loads both executables through Tauri WebDriver and checks the rendered text,
+bundled font, and theme switching. The CI matrix builds both binaries on
+Linux, macOS, and Windows.
+
 ## Environment (set up, verified)
 - PATH needs: ~/.cargo/bin, ~/.local/bin; LIBCLANG_PATH=/usr/lib/llvm-19/lib
 - Rust stable 1.100 + clippy, rustfmt, llvm-tools; cargo-deny, cargo-audit, cargo-llvm-cov installed
@@ -30,7 +36,6 @@ workspace and cross-platform CI configuration are already in the repository.
 
 ## Next
 
-Create bootable Tauri shells for the clinic and installer with static Next.js
-exports. Apply `lang="fa"` and `dir="rtl"` at each document root, load the shared
-styles and theme controls, and verify both exports inside Tauri. Include a
-rendered UI text check once both shells can run.
+Once the M0 gates pass, start M1 with the pure Rust domain primitives.
+Implement checked integer-Rial money and the patient ID format and parser with
+the spec's boundary vectors and round-trip property tests.
