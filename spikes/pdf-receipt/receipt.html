@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>رسید پرداخت</title>
+<style>
+  @font-face { font-family: "Vazirmatn"; font-weight: 400; src: url("fonts/Vazirmatn-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Vazirmatn"; font-weight: 700; src: url("fonts/Vazirmatn-Bold.woff2") format("woff2"); }
+  @page { size: A5; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Vazirmatn", sans-serif; font-size: 11pt; color: #111; }
+  header { text-align: center; border-block-end: 2px solid #0a5; padding-block-end: 4mm; margin-block-end: 4mm; }
+  header h1 { margin: 0; font-size: 17pt; }
+  header p { margin: 1mm 0 0; font-size: 9pt; color: #444; }
+  .meta { display: flex; justify-content: space-between; margin-block-end: 4mm; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding-block: 2mm; padding-inline: 2mm; border-block-end: 1px solid #ccc; text-align: start; }
+  th { background: #e8f5ee; font-weight: 700; }
+  td.num, th.num { text-align: end; }
+  tfoot td { font-weight: 700; border-block-end: none; }
+  tfoot tr.grand td { font-size: 13pt; border-block-start: 2px solid #0a5; }
+  footer { margin-block-start: 8mm; text-align: center; font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>کلینیک سلامت پارس</h1>
+  <p>تهران، خیابان آزادی، پلاک ۱۲ — تلفن: ۰۲۱-۱۲۳۴۵۶۷۸</p>
+</header>
+<section class="meta">
+  <div>بیمار: <strong>علی احمدی</strong> (کد پرونده: <bdi>A17</bdi>)</div>
+  <div>تاریخ: ۱۴۰۴/۰۸/۲۲</div>
+</section>
+<table>
+  <thead><tr><th>ردیف</th><th>شرح خدمت</th><th class="num">تعداد</th><th class="num">مبلغ (تومان)</th></tr></thead>
+  <tbody>
+    <tr><td>۱</td><td>ویزیت پزشک عمومی</td><td class="num">۱</td><td class="num">۲۵۰٬۰۰۰</td></tr>
+    <tr><td>۲</td><td>تزریق آمپول</td><td class="num">۲</td><td class="num">۱۲۰٬۰۰۰</td></tr>
+    <tr><td>۳</td><td>پانسمان زخم</td><td class="num">۱</td><td class="num">۱۸۰٬۵۰۰</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">جمع کل</td><td class="num">۵۵۰٬۵۰۰ تومان</td></tr>
+    <tr><td colspan="3">تخفیف</td><td class="num">۵۰٬۵۰۰ تومان</td></tr>
+    <tr class="grand"><td colspan="3">مبلغ قابل پرداخت</td><td class="num">۵۰۰٬۰۰۰ تومان</td></tr>
+  </tfoot>
+</table>
+<footer>با آرزوی سلامتی شما — شماره رسید: <bdi>R-0042</bdi></footer>
+</body>
+</html>

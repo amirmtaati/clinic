@@ -1,0 +1,46 @@
+# docs/DECISIONS.md — Architecture Decision Records
+
+## ADR-001: Desktop shell — Tauri 2 + React (SPEC §3)
+**Decision**: Use Tauri 2 with React/Next.js frontend.  
+**Rationale**: Persian text shaping, RTL, charts, polished UI require a web renderer. Pure-Rust GUI toolkits inadequate. Produces a single executable per app.  
+**Consequence**: OS WebView dependency (WebView2 on Windows, WebKitGTK on Linux). Installer must bootstrap WebView2 on Windows if missing.
+
+## ADR-002: Database — SQLite + SQLCipher (SPEC §3)
+**Decision**: SQLite via `rusqlite` with `bundled-sqlcipher-vendored-openssl` feature; WAL mode; foreign keys ON.  
+**Rationale**: Offline-first, embedded, zero-admin, encrypted at rest. Required by SPEC.  
+**Spike needed**: Verify SQLCipher compiles on Windows (MSVC + vendored OpenSSL) and Linux.
+
+## ADR-003: Frontend stack (SPEC §3.3)
+**Decision**: TypeScript + Next.js (App Router, static export) + Tailwind CSS + shadcn/ui (Radix).  
+**Rationale**: Mature accessible components, RTL-capable, theming via CSS variables, shared with Phase 3 landing page.  
+**Constraint**: Static export only — no API routes, SSR, server actions.
+
+## ADR-004: Money representation (SPEC §5.1)
+**Decision**: Integer Rials (i64) in a `Money` newtype with checked arithmetic. No floats anywhere.  
+**Rationale**: Financial correctness. Required by SPEC.
+
+## ADR-005: License cryptography (SPEC §8.2)
+**Decision**: Ed25519 signatures. Public key embedded in both binaries. Private key on license server only.  
+**Rationale**: Audited, pure Rust. Required by SPEC.  
+**Dev**: Dev key pair in `tools/keygen`, clearly labeled test-only, never committed to release.
+
+## ADR-006: DB key wrapping (SPEC §8.5)
+**Decision**: DEK wrapped by KEK = HKDF(license.seed, "clinic-db-kek"). License seed per-license, not machine-bound.  
+**Rationale**: Cryptographic lock — DB cannot open without valid signed license. Re-activation on new hardware works with same seed.
+
+## ADR-007: Worker subagent model
+**Decision**: Worker subagents use `ninerouter` provider, model `ag/gemini-3.8-flash-high`.  
+**Rationale**: Verified functional in harness discovery test.
+
+## ADR-008: Jalali calendar implementation (SPEC §5.2)
+**Decision**: Jalali conversion in `clinic-i18n` crate, covered by tests against known date pairs including leap years and year boundaries. Week starts Saturday.  
+**Spike needed**: Evaluate `react-day-picker` Persian calendar vs custom component (Step 1c spike).
+
+## ADR-009: PDF/receipt generation (SPEC §4.7)
+**Decision**: TBD after spike (Step 1b).  
+**Options**: Print stylesheet (CSS → browser print), Rust PDF generation (e.g. `printpdf`), external renderer.  
+**Spike needed**: Verify Persian font shaping, RTL layout, embedded font in PDF output.
+
+## ADR-010: Grace / read-only durations (SPEC §8.6)
+**Decision**: Grace period = 7 days post-expiry. Pre-expiry warning banner = 14 days. Configuration constants in `clinic-license`.  
+**Rationale**: Specified in SPEC §8.6. Documented here per SPEC requirement.
