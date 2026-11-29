@@ -73,8 +73,24 @@ jobs:
       - name: Install Linux WebDriver dependencies
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends webkit2gtk-driver xauth
-          command -v WebKitWebDriver xvfb-run dbus-run-session
+          trap 'echo "::error::WebDriver setup failed at: $BASH_COMMAND"' ERR
+          driver_dir="$RUNNER_TEMP/webkit-driver"
+          mkdir -p "$driver_dir"
+          cd "$driver_dir"
+          webkit_version=$(dpkg-query -W -f='${Version}' libwebkit2gtk-4.1-0)
+          driver_package="webkit2gtk-driver=$webkit_version"
+          if ! apt-cache show "$driver_package" >/dev/null 2>&1; then
+            sudo add-apt-repository --yes --no-update universe
+            sudo apt-get -o Acquire::Retries=3 update
+          fi
+          apt-get -o Acquire::Retries=3 download "$driver_package"
+          dpkg-deb -x webkit2gtk-driver_*.deb "$driver_dir"
+          if ! command -v xauth >/dev/null; then
+            apt-get -o Acquire::Retries=3 download xauth
+            dpkg-deb -x xauth_*.deb "$driver_dir"
+          fi
+          test -x "$driver_dir/usr/bin/WebKitWebDriver"
+          printf '%s\n' "$driver_dir/usr/bin" >> "$GITHUB_PATH"
 
       - uses: taiki-e/install-action@v2
         if: runner.os == 'Linux'
