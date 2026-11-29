@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+@source "../components";
+
+@layer base {
+  body {
+    background: var(--clinic-canvas);
+    color: var(--clinic-fg);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+}
