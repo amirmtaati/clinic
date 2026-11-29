@@ -18,7 +18,10 @@ function matchesQuery(query: string): boolean {
 
 export function setPrefersDark(value: boolean): void {
   prefersDark = value;
-  const event = { matches: value, media: "(prefers-color-scheme: dark)" } as MediaQueryListEvent;
+  const event = {
+    matches: value,
+    media: "(prefers-color-scheme: dark)",
+  } as MediaQueryListEvent;
   for (const listener of listeners) listener(event);
 }
 

@@ -1,0 +1,63 @@
+@theme inline {
+  --font-sans: Vazirmatn, system-ui, sans-serif;
+  --radius-md: 0.625rem;
+  --color-canvas: var(--clinic-canvas);
+  --color-surface: var(--clinic-surface);
+  --color-surface-hover: var(--clinic-surface-hover);
+  --color-fg: var(--clinic-fg);
+  --color-control: var(--clinic-control);
+  --color-accent: var(--clinic-accent);
+  --color-accent-hover: var(--clinic-accent-hover);
+  --color-fg-on-accent: var(--clinic-fg-on-accent);
+  --color-focus: var(--clinic-focus);
+}
+
+:root {
+  color-scheme: light;
+  --clinic-canvas: #f4f8f8;
+  --clinic-surface: #ffffff;
+  --clinic-surface-hover: #e7efef;
+  --clinic-fg: #182b30;
+  --clinic-control: #657b81;
+  --clinic-accent: #086963;
+  --clinic-accent-hover: #07544f;
+  --clinic-fg-on-accent: #ffffff;
+  --clinic-focus: #087b73;
+  --clinic-dark-canvas: #111b20;
+  --clinic-dark-surface: #19272e;
+  --clinic-dark-surface-hover: #263840;
+  --clinic-dark-fg: #eaf3f3;
+  --clinic-dark-control: #7c949d;
+  --clinic-dark-accent: #78d9ca;
+  --clinic-dark-accent-hover: #9be7dc;
+  --clinic-dark-fg-on-accent: #112b2a;
+  --clinic-dark-focus: #86dfd2;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --clinic-canvas: var(--clinic-dark-canvas);
+  --clinic-surface: var(--clinic-dark-surface);
+  --clinic-surface-hover: var(--clinic-dark-surface-hover);
+  --clinic-fg: var(--clinic-dark-fg);
+  --clinic-control: var(--clinic-dark-control);
+  --clinic-accent: var(--clinic-dark-accent);
+  --clinic-accent-hover: var(--clinic-dark-accent-hover);
+  --clinic-fg-on-accent: var(--clinic-dark-fg-on-accent);
+  --clinic-focus: var(--clinic-dark-focus);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --clinic-canvas: var(--clinic-dark-canvas);
+    --clinic-surface: var(--clinic-dark-surface);
+    --clinic-surface-hover: var(--clinic-dark-surface-hover);
+    --clinic-fg: var(--clinic-dark-fg);
+    --clinic-control: var(--clinic-dark-control);
+    --clinic-accent: var(--clinic-dark-accent);
+    --clinic-accent-hover: var(--clinic-dark-accent-hover);
+    --clinic-fg-on-accent: var(--clinic-dark-fg-on-accent);
+    --clinic-focus: var(--clinic-dark-focus);
+  }
+}

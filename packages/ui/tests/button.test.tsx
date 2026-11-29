@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { Button } from "../src/components/button";
-import { PHYSICAL_DIRECTION_PATTERN } from "./helpers/physical-direction";
+import { PHYSICAL_DIRECTION_PATTERN } from "../scripts/physical-direction.mjs";
 
 describe("Button", () => {
   it("renders its children", () => {
@@ -60,7 +60,9 @@ describe("Button", () => {
 
   it("uses no physical direction utilities", () => {
     render(<Button>ذخیره</Button>);
-    expect(screen.getByRole("button").className).not.toMatch(PHYSICAL_DIRECTION_PATTERN);
+    expect(screen.getByRole("button").className).not.toMatch(
+      PHYSICAL_DIRECTION_PATTERN,
+    );
   });
 
   it("has no axe violations", async () => {

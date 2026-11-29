@@ -1,6 +1,11 @@
 # PROGRESS.md
 
-## Milestone: Step 1 (spikes) -> M0. Repo is docs + config only, no app code yet.
+## Milestone: M0 in progress
+
+The shared UI package now has a Button, light/dark/system theme controls,
+an RTL context, bundled fonts, and a Persian catalog. Its package checks run
+type checking, format checking, linting, and component tests. The Cargo
+workspace and cross-platform CI configuration are already in the repository.
 
 ## Environment (set up, verified)
 - PATH needs: ~/.cargo/bin, ~/.local/bin; LIBCLANG_PATH=/usr/lib/llvm-19/lib
@@ -14,17 +19,18 @@
 - `ninerouter/ag/gemini-3.8-flash-high` no longer resolves; target `gemini-flash-3.8-pro` never existed. User said "go ahead" -> default route accepted.
 - Workers see the repo; briefs must say "read WORKER_RULES.md + cited SPEC sections". Parallel: 4 at once OK.
 
-## In flight (4 workers)
-- 1b Persian PDF spike (spikes/pdf-receipt) | 1c Jalali calendar spike (spikes/jalali-calendar)
-- R1 Rust crates scaffold + deny + CI (crates/, .github/) | U1 packages/ui skeleton + lints (packages/ui)
-
 ## Spikes
-- 1a SQLCipher/Linux: PASSED (verified: encrypted at rest, wrong key rejected, Persian round-trip, SQLCipher 4.5.3). Windows/MSVC: unverifiable here -> CI.
-- 1b Persian PDF: UNVERIFIED. Prior worker only claimed; no real PDF produced. Plan: Chromium print via Playwright, check pdffonts/pdftotext/PNG.
-- 1c Jalali calendar: UNVERIFIED. Prior worker produced nothing. Plan: react-day-picker v9 persian + Next static export.
 
-## Repo init done
-git (main), Cargo workspace (lints: forbid unsafe, deny unwrap/expect/panic...), rust-toolchain.toml, pnpm-workspace.yaml, .gitignore, .editorconfig. No commit yet.
+- SQLCipher: the earlier Linux check verified encryption, wrong-key rejection,
+  and Persian text round-trip. Windows/MSVC is open.
+- A Jalali month-picker prototype includes a screenshot and a browser check
+  script. The production calendar decision still needs week/day coverage.
+- Browser receipt printing has a prototype. PDF output verification and the
+  production renderer decision remain open.
 
-## Exact next step
-Resolve worker model route, then redo spikes 1b and 1c, then M0 task 1 (workspace + CI).
+## Next
+
+Create bootable Tauri shells for the clinic and installer with static Next.js
+exports. Apply `lang="fa"` and `dir="rtl"` at each document root, load the shared
+styles and theme controls, and verify both exports inside Tauri. Include a
+rendered UI text check once both shells can run.
