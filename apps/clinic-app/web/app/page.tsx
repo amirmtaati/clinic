@@ -1,6 +1,5 @@
-import { DesktopShell } from "@clinic/ui";
-import { fa } from "@clinic/ui/i18n/fa";
+import { ClinicDashboard } from "./clinic-dashboard";
 
 export default function Home() {
-  return <DesktopShell title={fa.clinicApp} />;
+  return <ClinicDashboard />;
 }

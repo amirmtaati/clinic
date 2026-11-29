@@ -5,6 +5,9 @@
   --color-surface: var(--clinic-surface);
   --color-surface-hover: var(--clinic-surface-hover);
   --color-fg: var(--clinic-fg);
+  --color-fg-muted: var(--clinic-fg-muted);
+  --color-line: var(--clinic-line);
+  --color-accent-soft: var(--clinic-accent-soft);
   --color-control: var(--clinic-control);
   --color-accent: var(--clinic-accent);
   --color-accent-hover: var(--clinic-accent-hover);
@@ -18,6 +21,9 @@
   --clinic-surface: #ffffff;
   --clinic-surface-hover: #e7efef;
   --clinic-fg: #182b30;
+  --clinic-fg-muted: #465c63;
+  --clinic-line: #d3e1e2;
+  --clinic-accent-soft: #e3f3ef;
   --clinic-control: #657b81;
   --clinic-accent: #086963;
   --clinic-accent-hover: #07544f;
@@ -27,6 +33,9 @@
   --clinic-dark-surface: #19272e;
   --clinic-dark-surface-hover: #263840;
   --clinic-dark-fg: #eaf3f3;
+  --clinic-dark-fg-muted: #b4c9cf;
+  --clinic-dark-line: #364d56;
+  --clinic-dark-accent-soft: #203631;
   --clinic-dark-control: #7c949d;
   --clinic-dark-accent: #78d9ca;
   --clinic-dark-accent-hover: #9be7dc;
@@ -40,6 +49,9 @@
   --clinic-surface: var(--clinic-dark-surface);
   --clinic-surface-hover: var(--clinic-dark-surface-hover);
   --clinic-fg: var(--clinic-dark-fg);
+  --clinic-fg-muted: var(--clinic-dark-fg-muted);
+  --clinic-line: var(--clinic-dark-line);
+  --clinic-accent-soft: var(--clinic-dark-accent-soft);
   --clinic-control: var(--clinic-dark-control);
   --clinic-accent: var(--clinic-dark-accent);
   --clinic-accent-hover: var(--clinic-dark-accent-hover);
@@ -54,6 +66,9 @@
     --clinic-surface: var(--clinic-dark-surface);
     --clinic-surface-hover: var(--clinic-dark-surface-hover);
     --clinic-fg: var(--clinic-dark-fg);
+    --clinic-fg-muted: var(--clinic-dark-fg-muted);
+    --clinic-line: var(--clinic-dark-line);
+    --clinic-accent-soft: var(--clinic-dark-accent-soft);
     --clinic-control: var(--clinic-dark-control);
     --clinic-accent: var(--clinic-dark-accent);
     --clinic-accent-hover: var(--clinic-dark-accent-hover);

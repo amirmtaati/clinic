@@ -4,8 +4,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 const app = process.argv[2];
-if (app !== "clinic-app" && app !== "clinic-installer") {
-  throw new Error("Choose clinic-app or clinic-installer.");
+const build = app === "build";
+if (!build && app !== "clinic-app" && app !== "clinic-installer") {
+  throw new Error("Choose clinic-app, clinic-installer, or build.");
 }
 
 const root = new URL("../", import.meta.url);
@@ -20,16 +21,10 @@ const candidates = new Set([
   join(process.env.CARGO_HOME || defaultCargoHome, "bin", rustup),
   join(defaultCargoHome, "bin", rustup),
 ]);
-const args = [
-  "run",
-  "--install",
-  toolchain,
-  "cargo",
-  "run",
-  "--locked",
-  "--bin",
-  app,
-];
+const cargoArgs = build
+  ? ["build", "--locked", "--bin", "clinic-app", "--bin", "clinic-installer"]
+  : ["run", "--locked", "--bin", app];
+const args = ["run", "--install", toolchain, "cargo", ...cargoArgs];
 
 process.exitCode = 1;
 let found = false;
@@ -46,8 +41,11 @@ if (!found) {
   console.error(
     "Rustup was not found. Install it from https://rustup.rs/ to build from source.",
   );
-  console.error(
-    "For a browser preview without Rust, run pnpm run " +
-      (app === "clinic-app" ? "preview:clinic." : "preview:installer."),
-  );
+  if (!build) {
+    const preview =
+      app === "clinic-app" ? "preview:clinic" : "preview:installer";
+    console.error(
+      `For a browser preview without Rust, run pnpm run ${preview}.`,
+    );
+  }
 }

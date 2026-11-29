@@ -87,6 +87,7 @@ Mark uncertain wording `REVIEW-FA`.
 | English | Persian | Notes |
 |---------|---------|-------|
 | Dashboard | داشبورد | |
+| Dashboard Layout | چیدمان داشبورد | Widget visibility and ordering |
 | Patients | بیماران | Nav item |
 | Visits | نوبت‌ها | Nav item |
 | Services | خدمات | Nav item |
@@ -113,6 +114,7 @@ Mark uncertain wording `REVIEW-FA`.
 | About | درباره | |
 | Dental Clinic Management | مدیریت مطب دندان‌پزشکی | Clinic App name |
 | Clinic Software Setup | راه‌اندازی نرم‌افزار مطب | Installer name |
+| Setup Steps | مراحل راه‌اندازی | Installer guide |
 | Page Not Found | صفحه پیدا نشد | Navigation error |
 | Return Home | بازگشت به صفحه اصلی | Navigation recovery |
 | Unexpected Error | خطای پیش‌بینی‌نشده | App fallback |

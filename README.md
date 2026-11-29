@@ -25,10 +25,13 @@ architecture. These are unsigned development builds. You need the OS WebView
 runtime (WebView2, WebKitGTK 4.1, or WKWebView) and a graphical session.
 Use the Linux artifact on a distribution with glibc and GTK libraries compatible
 with the Ubuntu GitHub Actions runner.
-Extract the archive. On Linux or macOS, run
-`chmod +x clinic-app clinic-installer` in the extracted directory before
-launching `./clinic-app` or `./clinic-installer`. On Windows, open the
-corresponding `.exe`.
+Extract the archive and open its `bin/` directory. On Linux or macOS, run
+`chmod +x clinic-app clinic-installer` before launching `./clinic-app` or
+`./clinic-installer`. On Windows, open the corresponding `.exe`.
+
+Inside the clinic shell, use the dashboard layout screen to choose and reorder
+the cards. The selection is saved on the current device. The installer welcome
+screen includes an expandable guide to the setup steps.
 
 ## Run the desktop shells
 
@@ -47,7 +50,8 @@ pnpm run start:clinic
 Run `pnpm run start:installer` to open the installer shell. Both commands rebuild
 the frontend export and launch the app with the Rust version pinned in
 `rust-toolchain.toml`. Rustup downloads that version if needed. Cargo embeds
-the web assets in the executables.
+the web assets in the executables. Run `pnpm run build:bin` to build both
+executables and place them in the repository’s `bin/` folder.
 
 The locked Tauri dependencies require Rust 1.92 or later. If a direct
 `cargo run` picks up a system compiler such as Rust 1.85.1, use the pnpm

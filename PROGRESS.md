@@ -13,6 +13,10 @@ loads both executables through Tauri WebDriver and checks the rendered text,
 bundled font, and theme switching. The CI matrix builds both binaries on
 Linux, macOS, and Windows.
 
+The clinic shell has a dashboard layout editor with locally saved widget
+visibility and order. The installer has a Persian welcome screen with a setup
+guide. CI and `pnpm run build:bin` stage the executables in `bin/`.
+
 ## Environment (set up, verified)
 - PATH needs: ~/.cargo/bin, ~/.local/bin; LIBCLANG_PATH=/usr/lib/llvm-19/lib
 - Rust stable 1.100 + clippy, rustfmt, llvm-tools; cargo-deny, cargo-audit, cargo-llvm-cov installed

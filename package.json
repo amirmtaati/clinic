@@ -10,6 +10,7 @@
     "format:check": "pnpm -r run format:check",
     "test": "pnpm -r run test",
     "build:desktop": "pnpm --workspace-concurrency=1 --filter \"@clinic/clinic-*\" run build",
+    "build:bin": "pnpm run build:desktop && node scripts/run-desktop.mjs build && node scripts/stage-desktop-binaries.mjs",
     "start:clinic": "pnpm --filter @clinic/clinic-app run build && node scripts/run-desktop.mjs clinic-app",
     "start:installer": "pnpm --filter @clinic/clinic-installer run build && node scripts/run-desktop.mjs clinic-installer",
     "preview:clinic": "pnpm --filter @clinic/clinic-app exec next dev --hostname 127.0.0.1 --port 3000",
