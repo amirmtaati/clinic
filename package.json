@@ -12,6 +12,8 @@
     "build:desktop": "pnpm --workspace-concurrency=1 --filter \"@clinic/clinic-*\" run build",
     "start:clinic": "pnpm --filter @clinic/clinic-app run build && node scripts/run-desktop.mjs clinic-app",
     "start:installer": "pnpm --filter @clinic/clinic-installer run build && node scripts/run-desktop.mjs clinic-installer",
+    "preview:clinic": "pnpm --filter @clinic/clinic-app exec next dev --hostname 127.0.0.1 --port 3000",
+    "preview:installer": "pnpm --filter @clinic/clinic-installer exec next dev --hostname 127.0.0.1 --port 3001",
     "test:e2e": "node scripts/test-desktop.mjs"
   }
 }

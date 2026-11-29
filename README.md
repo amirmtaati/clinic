@@ -3,6 +3,33 @@
 Persian-only desktop software for Iranian dental clinics. See [SPEC.md](SPEC.md)
 for product scope and [PROGRESS.md](PROGRESS.md) for the current milestone.
 
+## Test in a browser
+
+With Node.js 22.22.2 or later and pnpm 10, run from the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run preview:clinic
+```
+
+Open http://127.0.0.1:3000 to try the clinic screen. Run
+`pnpm run preview:installer` and open http://127.0.0.1:3001 for the installer
+screen. The previews support Persian RTL and theme switching in the browser.
+
+## Try the prebuilt desktop shells
+
+Sign in to GitHub, open a successful run of the
+[CI workflow](https://github.com/amirmtaati/clinic/actions/workflows/ci.yml),
+and download its `clinic-desktop` artifact for your operating system and CPU
+architecture. These are unsigned development builds. You need the OS WebView
+runtime (WebView2, WebKitGTK 4.1, or WKWebView) and a graphical session.
+Use the Linux artifact on a distribution with glibc and GTK libraries compatible
+with the Ubuntu GitHub Actions runner.
+Extract the archive. On Linux or macOS, run
+`chmod +x clinic-app clinic-installer` in the extracted directory before
+launching `./clinic-app` or `./clinic-installer`. On Windows, open the
+corresponding `.exe`.
+
 ## Run the desktop shells
 
 Install [rustup](https://rustup.rs/), Node.js 22.22.2 or later, and pnpm 10.
