@@ -15,10 +15,12 @@ Linux, macOS, and Windows.
 
 The clinic shell follows the Neda Lotfi workspace design with a collapsible
 sidebar, keyboard section search, a Saturday-first Jalali calendar, and locally
-saved dashboard widget layouts. The calendar displays dates without appointment
-records until the Visits integration is ready. The installer has a matching
-split welcome screen and setup guide. CI and `pnpm run build:bin` stage the
-executables in `bin/`.
+saved dashboard widget layouts. Visits has a dedicated calendar workspace with
+date drill-down. Settings controls theme, working weekdays, and optional
+Gregorian date display. Calendar display preferences apply to both calendars and
+are saved on the current device. Appointment records and scheduling await IPC
+integration. The installer has a matching split welcome screen and setup guide.
+CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Environment (set up, verified)
 - PATH needs: ~/.cargo/bin, ~/.local/bin; LIBCLANG_PATH=/usr/lib/llvm-19/lib
@@ -37,7 +39,7 @@ executables in `bin/`.
 - SQLCipher: the earlier Linux check verified encryption, wrong-key rejection,
   and Persian text round-trip. Windows/MSVC is open.
 - A Jalali month-picker prototype includes a screenshot and a browser check
-  script. The production calendar decision still needs week/day coverage.
+  script. The desktop calendar now provides month, week, and day navigation.
 - Browser receipt printing has a prototype. PDF output verification and the
   production renderer decision remain open.
 

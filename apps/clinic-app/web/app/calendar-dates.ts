@@ -67,6 +67,11 @@ function formatter(options: Intl.DateTimeFormatOptions) {
 export const calendarFormat = {
   date: formatter({ year: "numeric", month: "long", day: "numeric" }),
   month: formatter({ year: "numeric", month: "long" }),
-  weekday: formatter({ weekday: "long" }),
   day: formatter({ day: "numeric" }),
+  gregorianDate: formatter({
+    calendar: "gregory",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }),
 };

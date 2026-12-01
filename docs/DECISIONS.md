@@ -65,3 +65,11 @@ The dashboard calendar uses the WebView's Persian calendar for read-only
 presentation and navigation, with a Saturday-first week and Tehran's current
 civil date. The Rust i18n layer remains authoritative for application dates
 and data passed through IPC.
+
+## ADR-013: Calendar display preferences (SPEC §4.1, §5.2, §7)
+
+Use the same calendar UI in the Visits workspace and on the dashboard.
+Store the workweek and secondary Gregorian date toggle with other device-local
+UI preferences. These settings affect presentation. Booking rules and
+clinic-wide working hours belong to the typed IPC-backed settings when
+scheduling is integrated.

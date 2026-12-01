@@ -2,13 +2,13 @@
 
 import { Button, CalendarDays, ChevronLeft, ChevronRight } from "@clinic/ui";
 import { fa } from "@clinic/ui/i18n/fa";
-import { useState } from "react";
 import {
   calendarDays,
   calendarFormat,
   moveCalendar,
   type CalendarView,
 } from "./calendar-dates";
+import { weekdays, type CalendarPreferences } from "./calendar-preferences";
 
 const views = [
   { id: "day", title: fa.day },
@@ -16,19 +16,45 @@ const views = [
   { id: "month", title: fa.month },
 ] as const;
 
-export function AppointmentCalendar({ today }: { today: Date | null }) {
-  const [view, setView] = useState<CalendarView>("week");
-  const [anchor, setAnchor] = useState<Date | null>(null);
+export type CalendarNavigation = {
+  view: CalendarView;
+  anchor: Date | null;
+};
+
+export const initialCalendarNavigation: CalendarNavigation = {
+  view: "week",
+  anchor: null,
+};
+
+export function AppointmentCalendar({
+  today,
+  preferences,
+  navigation: { view, anchor },
+  onNavigate,
+}: {
+  today: Date | null;
+  preferences: CalendarPreferences;
+  navigation: CalendarNavigation;
+  onNavigate: (navigation: CalendarNavigation) => void;
+}) {
   const date = anchor ?? today;
   const days = date ? calendarDays(date, view) : [];
-  const first = days[0];
-  const last = days.at(-1);
   const month = date ? calendarFormat.month.format(date) : undefined;
+  const periodDays =
+    view === "month"
+      ? days.filter((day) => calendarFormat.month.format(day) === month)
+      : days;
+  const first = periodDays[0];
+  const last = periodDays.at(-1);
   const period =
-    date && first && last
+    first && last
       ? view === "month"
         ? month
         : calendarFormat.date.formatRange(first, last)
+      : undefined;
+  const gregorianPeriod =
+    preferences.showGregorianDate && first && last
+      ? calendarFormat.gregorianDate.formatRange(first, last)
       : undefined;
 
   return (
@@ -61,7 +87,7 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
                   variant={view === id ? "primary" : "ghost"}
                   size="sm"
                   aria-pressed={view === id}
-                  onClick={() => setView(id)}
+                  onClick={() => onNavigate({ view: id, anchor })}
                 >
                   {title}
                 </Button>
@@ -74,7 +100,10 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
                 className="w-8 px-0"
                 aria-label={fa.previousPeriod}
                 disabled={!date}
-                onClick={() => date && setAnchor(moveCalendar(date, view, -1))}
+                onClick={() =>
+                  date &&
+                  onNavigate({ view, anchor: moveCalendar(date, view, -1) })
+                }
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
               </Button>
@@ -82,7 +111,7 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
                 variant="ghost"
                 size="sm"
                 aria-label={fa.returnToToday}
-                onClick={() => setAnchor(null)}
+                onClick={() => onNavigate({ view, anchor: null })}
               >
                 {fa.today}
               </Button>
@@ -92,7 +121,10 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
                 className="w-8 px-0"
                 aria-label={fa.nextPeriod}
                 disabled={!date}
-                onClick={() => date && setAnchor(moveCalendar(date, view, 1))}
+                onClick={() =>
+                  date &&
+                  onNavigate({ view, anchor: moveCalendar(date, view, 1) })
+                }
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </Button>
@@ -100,12 +132,18 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
           </div>
         </div>
         {period && (
-          <p
-            className="mt-4 border-t border-line pt-3 text-sm font-bold text-accent"
+          <div
+            className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-3 text-sm"
             aria-live="polite"
           >
-            {period}
-          </p>
+            <p className="font-bold text-accent">{period}</p>
+            {gregorianPeriod && (
+              <p className="flex flex-wrap gap-2 text-fg-muted">
+                <span>{fa.gregorian}</span>
+                <span>{gregorianPeriod}</span>
+              </p>
+            )}
+          </div>
         )}
       </header>
       <div className="p-4 sm:p-5">
@@ -119,40 +157,79 @@ export function AppointmentCalendar({ today }: { today: Date | null }) {
           {days.map((day, index) => {
             const current = day.getTime() === today?.getTime();
             const past = today && day < today;
+            const weekday = day.getUTCDay();
+            const weekdayLabel = weekdays.find(
+              ({ day }) => day === weekday,
+            )?.label;
+            const nonWorking = !preferences.workingDays.includes(weekday);
             const outsideMonth =
               view === "month" && calendarFormat.month.format(day) !== month;
+            const dateLabel = calendarFormat.date.format(day);
+            const time = (
+              <time
+                dateTime={day.toISOString().slice(0, 10)}
+                className="font-bold"
+              >
+                <span aria-hidden="true">{calendarFormat.day.format(day)}</span>
+                <span className="sr-only">{dateLabel}</span>
+              </time>
+            );
             return (
               <li
                 key={day.getTime()}
                 aria-current={current ? "date" : undefined}
-                className={`rounded-md border p-1 text-center sm:p-2 ${view === "month" ? "min-h-12" : "min-h-28 sm:min-h-40"} ${outsideMonth ? "border-dashed border-line bg-canvas text-fg-muted" : current ? "border-current-day-line bg-current-day" : past ? "border-line bg-canvas text-fg-muted" : "border-line bg-surface"}`}
+                className={`rounded-md border p-1 text-center sm:p-2 ${view === "month" ? "min-h-12" : "min-h-28 sm:min-h-40"} ${outsideMonth ? "border-dashed border-line bg-canvas text-fg-muted" : current ? "border-current-day-line bg-current-day" : past || nonWorking ? "border-line bg-canvas text-fg-muted" : "border-line bg-surface"}`}
               >
                 {(view !== "month" || index < 7) && (
-                  <p className="text-xs font-medium">
-                    {calendarFormat.weekday.format(day)}
-                  </p>
+                  <p className="text-xs font-medium">{weekdayLabel}</p>
                 )}
-                <time
-                  dateTime={day.toISOString().slice(0, 10)}
-                  className="font-bold"
-                >
-                  <span aria-hidden="true">
-                    {calendarFormat.day.format(day)}
-                  </span>
-                  <span className="sr-only">
-                    {calendarFormat.date.format(day)}
-                  </span>
-                </time>
+                {view === "day" ? (
+                  time
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full px-0"
+                    aria-label={`${fa.openCalendarDay} ${dateLabel}`}
+                    onClick={() => {
+                      onNavigate({ view: "day", anchor: day });
+                      document.getElementById("appointment-calendar")?.focus();
+                    }}
+                  >
+                    {time}
+                  </Button>
+                )}
                 {current && view !== "month" && (
                   <p className="mt-2 text-xs font-medium">{fa.today}</p>
                 )}
+                {nonWorking &&
+                  (view === "month" ? (
+                    <span className="flex items-center justify-center">
+                      <span
+                        className="size-1.5 rounded-full bg-control"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">{fa.nonWorkingDay}</span>
+                    </span>
+                  ) : (
+                    <p className="mt-2 text-xs">{fa.nonWorkingDay}</p>
+                  ))}
               </li>
             );
           })}
         </ul>
-        <p className="mt-3 text-sm text-fg-muted">
-          {fa.appointmentDataUnavailable}
-        </p>
+        <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-fg-muted">
+          <p>{fa.appointmentDataUnavailable}</p>
+          {view === "month" && (
+            <p className="flex items-center gap-2">
+              <span
+                className="size-1.5 rounded-full bg-control"
+                aria-hidden="true"
+              />
+              {fa.nonWorkingDay}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

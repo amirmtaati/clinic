@@ -20,8 +20,17 @@ import {
 } from "@clinic/ui";
 import { fa } from "@clinic/ui/i18n/fa";
 import { useEffect, useState } from "react";
-import { AppointmentCalendar } from "./appointment-calendar";
+import {
+  AppointmentCalendar,
+  initialCalendarNavigation,
+} from "./appointment-calendar";
 import { calendarFormat, tehranToday } from "./calendar-dates";
+import {
+  defaultCalendarPreferences,
+  readCalendarPreferences,
+  storeCalendarPreferences,
+} from "./calendar-preferences";
+import { ClinicSettings } from "./clinic-settings";
 
 const navigation = [
   {
@@ -108,6 +117,15 @@ export function ClinicDashboard() {
   const [section, setSection] = useState<SectionId>("dashboard");
   const [navigationOpen, setNavigationOpen] = useState(true);
   const [today, setToday] = useState<Date | null>(null);
+  const [dashboardCalendar, setDashboardCalendar] = useState(
+    initialCalendarNavigation,
+  );
+  const [visitsCalendar, setVisitsCalendar] = useState(
+    initialCalendarNavigation,
+  );
+  const [calendarPreferences, setCalendarPreferences] = useState(
+    defaultCalendarPreferences,
+  );
   const visibleWidgets = layout.filter(({ visible }) => visible);
   const currentSection =
     sections.find(({ id }) => id === section) ?? navigation[0].sections[0];
@@ -115,6 +133,7 @@ export function ClinicDashboard() {
 
   useEffect(() => {
     setLayout(readLayout());
+    setCalendarPreferences(readCalendarPreferences());
     function updateToday() {
       const current = tehranToday(new Date());
       setToday((previous) =>
@@ -146,6 +165,11 @@ export function ClinicDashboard() {
 
   function focusSection() {
     document.getElementById("workspace-heading")?.focus();
+  }
+
+  function openSection(next: SectionId) {
+    setSection(next);
+    requestAnimationFrame(focusSection);
   }
 
   return (
@@ -368,7 +392,12 @@ export function ClinicDashboard() {
                   </div>
                 )}
                 <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(12rem,1fr)]">
-                  <AppointmentCalendar today={today} />
+                  <AppointmentCalendar
+                    today={today}
+                    preferences={calendarPreferences}
+                    navigation={dashboardCalendar}
+                    onNavigate={setDashboardCalendar}
+                  />
                   {visibleWidgets.some(({ id }) => id === "stock") && (
                     <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
                       <h2 className="font-bold">{fa.stock}</h2>
@@ -378,10 +407,7 @@ export function ClinicDashboard() {
                       <Button
                         variant="secondary"
                         className="mt-3 w-full justify-between border-line"
-                        onClick={() => {
-                          setSection("stock");
-                          requestAnimationFrame(focusSection);
-                        }}
+                        onClick={() => openSection("stock")}
                       >
                         {fa.inspectStock}
                         <ChevronLeft className="size-4" aria-hidden="true" />
@@ -390,6 +416,40 @@ export function ClinicDashboard() {
                   )}
                 </div>
               </>
+            ) : section === "visits" ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2
+                    id="workspace-heading"
+                    tabIndex={-1}
+                    className="text-2xl font-bold"
+                  >
+                    {fa.visits}
+                  </h2>
+                  <Button
+                    variant="secondary"
+                    onClick={() => openSection("settings")}
+                  >
+                    <Settings className="size-4" aria-hidden="true" />
+                    {fa.calendarSettings}
+                  </Button>
+                </div>
+                <AppointmentCalendar
+                  today={today}
+                  preferences={calendarPreferences}
+                  navigation={visitsCalendar}
+                  onNavigate={setVisitsCalendar}
+                />
+              </>
+            ) : section === "settings" ? (
+              <ClinicSettings
+                preferences={calendarPreferences}
+                onPreferencesChange={(next) => {
+                  setCalendarPreferences(next);
+                  storeCalendarPreferences(next);
+                }}
+                onEditLayout={() => openSection("layout")}
+              />
             ) : (
               <section className="flex items-start gap-4 rounded-xl border border-line bg-surface p-6 shadow-xs">
                 <span className="grid size-12 shrink-0 place-items-center rounded-md bg-accent-soft text-accent">

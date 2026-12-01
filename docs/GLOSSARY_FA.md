@@ -100,6 +100,7 @@ Mark uncertain wording `REVIEW-FA`.
 | Owner | مدیر | Role |
 | Assistant | دستیار | Role |
 | Theme | پوسته | Light/Dark/System |
+| Appearance | ظاهر برنامه | Theme settings |
 | Light | روشن | |
 | Dark | تاریک | |
 | System | سیستم | Follow OS setting |
@@ -107,6 +108,8 @@ Mark uncertain wording `REVIEW-FA`.
 | Toman | تومان | |
 | Rial | ریال | |
 | Working Days | روزهای کاری | |
+| Non-working Day | روز غیرکاری | Calendar display preference |
+| Calendar Settings | تنظیمات تقویم | Date display and working days |
 | Backup | پشتیبان‌گیری | |
 | Restore | بازیابی | |
 | Export | خروجی | |
