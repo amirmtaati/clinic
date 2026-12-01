@@ -54,3 +54,14 @@ adapter. Keep the two binaries in the root Cargo workspace. Depend on
 Each binary uses the custom asset protocol with a default-deny CSP, with
 Tauri's automatic inline-script hashing for the Next.js bootstrap.
 Tauri WebDriver exercises the actual assets in Linux CI.
+
+## ADR-012: Reference design for the desktop shell (SPEC §4.1, §4.2, §7, §9.1)
+
+Adapt the Persian workspace and split setup screen from
+`amirmtaati/neda-lotfi-clinic` using the shared Clinic tokens and bundled
+assets. Section search uses the existing Radix dialog and searches section
+names. Sections without typed IPC display their availability explicitly.
+The dashboard calendar uses the WebView's Persian calendar for read-only
+presentation and navigation, with a Saturday-first week and Tehran's current
+civil date. The Rust i18n layer remains authoritative for application dates
+and data passed through IPC.

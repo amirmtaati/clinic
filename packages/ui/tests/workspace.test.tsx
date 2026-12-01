@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
 import { ClinicDashboard } from "../../../apps/clinic-app/web/app/clinic-dashboard";
@@ -52,4 +52,25 @@ it("keeps keyboard focus in the dashboard when reopening an empty layout", async
   await user.click(screen.getByRole("button", { name: fa.dashboard }));
   await user.click(screen.getByRole("button", { name: fa.chooseWidgets }));
   expect(layout).toHaveFocus();
+});
+
+it("jumps to a section from the keyboard and restores focus on Escape", async () => {
+  const user = userEvent.setup();
+  render(<ClinicDashboard />);
+  const jump = screen.getByRole("button", { name: fa.jumpToSection });
+
+  fireEvent.keyDown(window, { ctrlKey: true, code: "KeyK", key: "ن" });
+  expect(screen.getByRole("searchbox")).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(jump).toHaveFocus();
+
+  await user.click(jump);
+  await user.type(screen.getByRole("searchbox"), "بيمار");
+  await user.click(
+    within(screen.getByRole("dialog")).getByRole("button", {
+      name: fa.patients,
+    }),
+  );
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: fa.patients })).toHaveFocus();
 });

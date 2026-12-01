@@ -49,7 +49,7 @@ async function until(check, description) {
   throw new Error(`Timed out waiting for ${description}`, { cause: lastError });
 }
 
-async function checkApp(binary, heading) {
+async function checkApp(binary, heading, verifyScreen) {
   const { sessionId } = await request("POST", "/session", {
     capabilities: {
       alwaysMatch: { "tauri:options": { application: resolve(binary) } },
@@ -109,6 +109,7 @@ async function checkApp(binary, heading) {
         `${theme} theme to apply`,
       );
     }
+    await verifyScreen(execute);
     console.log(`Passed desktop smoke check for ${binary}`);
   } finally {
     await request("DELETE", session);
@@ -120,8 +121,29 @@ try {
     if (driverError) throw driverError;
     return (await request("GET", "/status")).ready;
   }, "Tauri WebDriver");
-  await checkApp(binaries[0], "مدیریت مطب دندان‌پزشکی");
-  await checkApp(binaries[1], "راه‌اندازی نرم‌افزار مطب");
+  await checkApp(binaries[0], "مدیریت مطب دندان‌پزشکی", (execute) =>
+    until(
+      () =>
+        execute(`
+          const calendar = document.getElementById("appointment-calendar")?.closest("section");
+          const dates = [...(calendar?.querySelectorAll("time") ?? [])];
+          return dates.length === 7 && dates.every((date) =>
+            /[۰-۹]/u.test(date.textContent) && !/[0-9]/u.test(date.textContent)
+          );
+        `),
+      "the default seven-day Jalali calendar to render",
+    ),
+  );
+  await checkApp(binaries[1], "راه‌اندازی نرم‌افزار مطب", (execute) =>
+    until(
+      () =>
+        execute(`
+          const photo = document.querySelector('img[src="/clinic-operatory.webp"]');
+          return photo?.complete && photo.naturalWidth > 0;
+        `),
+      "the bundled operatory photo to load",
+    ),
+  );
 } finally {
   driver.kill();
 }
