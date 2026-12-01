@@ -1,6 +1,4 @@
 //! `clinic-core` — pure domain logic for the clinic app (no I/O, no clock, no randomness).
-//!
-//! This crate is currently a scaffold; functionality lands in later milestones.
 
 #![forbid(unsafe_code)]
 #![cfg_attr(
@@ -12,6 +10,12 @@
         clippy::indexing_slicing
     )
 )]
+
+mod money;
+mod patient_id;
+
+pub use money::{Money, MoneyOverflow};
+pub use patient_id::{PatientId, PatientIdError};
 
 /// The name of this crate, as published in its `Cargo.toml`.
 pub const CRATE_NAME: &str = "clinic-core";

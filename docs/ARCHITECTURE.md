@@ -51,6 +51,11 @@ clinic-license                  ← license format, state machine
 
 **Key invariant**: No business logic in Tauri commands or React. No I/O in `clinic-core`.
 
+The core exposes checked integer-Rial arithmetic through `Money` and the
+public patient identifier through `PatientId`. Formatting a patient ID is
+deterministic. The database allocator will supply its sequence within the
+patient insertion transaction.
+
 ## Tech Stack (SPEC §3)
 - **Backend**: Rust stable, edition 2021, `rust-toolchain.toml` pinned
 - **Desktop shell**: Tauri 2 (OS WebView — WebView2/WebKitGTK/WKWebView)

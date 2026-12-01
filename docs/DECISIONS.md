@@ -18,6 +18,11 @@
 ## ADR-004: Money representation (SPEC §5.1)
 **Decision**: Integer Rials (i64) in a `Money` newtype with checked arithmetic. No floats anywhere.  
 **Rationale**: Financial correctness. Required by SPEC.
+**Core arithmetic**: Use checked addition, subtraction, and integer
+multiplication. Signed amounts represent deltas and net results. Rules that
+require non-negative amounts belong to the relevant billing or inventory
+operation. Document and test rounding with the first operation that
+calculates a fractional Rial.
 
 ## ADR-005: License cryptography (SPEC §8.2)
 **Decision**: Ed25519 signatures. Public key embedded in both binaries. Private key on license server only.  
@@ -73,3 +78,14 @@ Store the workweek and secondary Gregorian date toggle with other device-local
 UI preferences. These settings affect presentation. Booking rules and
 clinic-wide working hours belong to the typed IPC-backed settings when
 scheduling is integrated.
+
+## ADR-014: Money and patient ID dependencies (SPEC §5.1, §5.4, §10)
+
+Use the existing workspace lockfile version of `thiserror` for typed core
+errors. Use `proptest` only in core tests for ID round trips and arithmetic
+invariants. Enable its standard library support for test execution.
+
+Patient ID formatting emits the specified uppercase ASCII form. Parsing
+accepts Persian and Arabic-Indic decimal digits and rejects leading zeros.
+The type converts between text and a sequence. Allocation belongs in the
+database transaction that inserts the patient.

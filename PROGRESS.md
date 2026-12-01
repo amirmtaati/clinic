@@ -1,6 +1,13 @@
 # PROGRESS.md
 
-## Milestone: M0 in progress
+## Milestone: M1 in progress
+
+`clinic-core` now has checked integer-Rial arithmetic and the patient ID
+formatter and parser. Tests cover the required identifier vectors, localized
+digits, integer limits, and round-trip and arithmetic properties. Persistent
+patient ID allocation is part of the upcoming database milestone work.
+
+## M0 foundation
 
 The shared UI package now has a Button, light/dark/system theme controls,
 an RTL context, bundled fonts, and a Persian catalog. Its package checks run
@@ -45,6 +52,6 @@ CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Next
 
-Once the M0 gates pass, start M1 with the pure Rust domain primitives.
-Implement checked integer-Rial money and the patient ID format and parser with
-the spec's boundary vectors and round-trip property tests.
+Continue M1 with Code Melli validation, Iranian phone normalization, and shared
+Persian input normalization. Prefixed visit, bill, and payment identifiers and
+transactional allocation are upcoming foundation work.

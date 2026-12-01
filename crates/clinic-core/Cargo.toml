@@ -10,3 +10,7 @@ description = "pure domain logic for the clinic app (no I/O, no clock, no random
 workspace = true
 
 [dependencies]
+thiserror = "2"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
