@@ -1,80 +1,104 @@
 # Dental Clinic Management Suite
 
-Persian-only desktop software for Iranian dental clinics. See [SPEC.md](SPEC.md)
-for product scope and [PROGRESS.md](PROGRESS.md) for the current milestone.
+Clinic is a Persian-first desktop application for dental clinics in Iran. The
+workspace uses right-to-left navigation, Persian numerals, a Saturday-first
+Jalali calendar, and locally bundled Vazirmatn fonts.
 
-## Test in a browser
+The current development build includes the clinic workspace and the installer
+welcome guide. Try the dashboard, keyboard section search, and the Visits and
+Settings screens. Theme, dashboard layout, and calendar display preferences
+are saved on the current device. Patient records, appointment scheduling, and
+installer activation are planned integrations. See the [product specification](SPEC.md)
+and [milestone status](PROGRESS.md).
 
-With Node.js 22.22.2 or later and pnpm 10, run from the repository root:
+## Download and run
+
+Sign in to GitHub and open a run of the [CI workflow](https://github.com/amirmtaati/clinic/actions/workflows/ci.yml)
+with an artifact for your operating system. Each unsigned development archive
+contains `clinic-app` and `clinic-installer` under `bin/`.
+
+| Platform | Artifact | Runtime |
+| --- | --- | --- |
+| Debian 12 x86-64 | `clinic-desktop-Debian12-X64` | WebKitGTK 4.1. CI tests both executables on Debian 12 before uploading. |
+| Ubuntu-compatible Linux x86-64 | `clinic-desktop-Linux-X64` | WebKitGTK 4.1 and libraries compatible with the Ubuntu CI runner. |
+| Windows x86-64 | `clinic-desktop-Windows-X64` | Microsoft Edge WebView2. Open the corresponding `.exe` in `bin/`. |
+| macOS | `clinic-desktop-macOS-*` | WKWebView. Choose the CPU architecture shown in the artifact name. |
+
+On Debian, install these runtime packages. Then extract the archive and run the
+following commands from its root in a graphical session. The prebuilt binaries
+run without a Rust toolchain.
+
+```sh
+sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3
+cd bin
+chmod +x clinic-app clinic-installer
+./clinic-app
+```
+
+Run `./clinic-installer` from the same directory to see the Persian setup guide.
+On other Linux distributions or macOS, use the same `chmod +x` and launch
+commands from the extracted `bin/` directory.
+
+Use **Ctrl+K** or **Cmd+K** to jump to a section. In **Visits**, select any
+date in the week or month view to open that day. In **Settings**, choose the
+theme, change the working days shown on both calendars, or show a Gregorian
+date alongside the Jalali date.
+
+## Develop locally
+
+Install Node.js 22.22.2 or later and pnpm 10. Run commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run preview:clinic
 ```
 
-Open http://127.0.0.1:3000 to try the clinic screen. Run
-`pnpm run preview:installer` and open http://127.0.0.1:3001 for the installer
-screen. The previews support Persian RTL and theme switching in the browser.
+Open [the clinic preview](http://127.0.0.1:3000). Run
+`pnpm run preview:installer` for [the installer preview](http://127.0.0.1:3001).
+Both browser previews work without Rust.
 
-## Try the prebuilt desktop shells
+For native development, install [rustup](https://rustup.rs/) and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your
+platform. The desktop scripts use the compiler pinned in
+[`rust-toolchain.toml`](rust-toolchain.toml), even when the OS supplies an
+older Rust compiler. Rustup installs the pinned toolchain if needed.
 
-Sign in to GitHub, open a successful run of the
-[CI workflow](https://github.com/amirmtaati/clinic/actions/workflows/ci.yml),
-and download its `clinic-desktop` artifact for your operating system and CPU
-architecture. These are unsigned development builds. You need the OS WebView
-runtime (WebView2, WebKitGTK 4.1, or WKWebView) and a graphical session.
-Use `clinic-desktop-Debian12-X64` on Debian 12 (Bookworm) x86-64. This is the
-same pair of executables tested by the Debian WebDriver job. Install their
-runtime libraries with:
+| Command | Result |
+| --- | --- |
+| `pnpm run start:clinic` | Build the frontend and launch the native Clinic app |
+| `pnpm run start:installer` | Build the frontend and launch the native installer |
+| `pnpm run build:desktop` | Export both static frontends for Tauri |
+| `pnpm run build:bin` | Build both native executables and stage them in `bin/` |
 
-```sh
-sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3
-```
-
-The generic Linux artifact targets a distribution with glibc and GTK libraries
-compatible with the Ubuntu GitHub Actions runner.
-Extract the archive and open its `bin/` directory. On Linux or macOS, run
-`chmod +x clinic-app clinic-installer` before launching `./clinic-app` or
-`./clinic-installer`. On Windows, open the corresponding `.exe`.
-
-Inside the clinic shell, use the dashboard layout screen to choose and reorder
-the cards. The selection is saved on the current device. The installer welcome
-screen includes an expandable guide to the setup steps.
-
-## Run the desktop shells
-
-Install [rustup](https://rustup.rs/), Node.js 22.22.2 or later, and pnpm 10.
-Install the platform's
-[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) before building.
-The shells use WebView2 on Windows, WebKitGTK on Linux, and WKWebView on macOS.
-
-From the repository root:
+## Verify changes
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run start:clinic
+pnpm run typecheck
+pnpm run lint
+pnpm run format:check
+pnpm run lint:i18n
+pnpm run test
 ```
 
-Run `pnpm run start:installer` to open the installer shell. Both commands rebuild
-the frontend export and launch the app with the Rust version pinned in
-`rust-toolchain.toml`. Rustup downloads that version if needed. Cargo embeds
-the web assets in the executables. Run `pnpm run build:bin` to build both
-executables and place them in the repository’s `bin/` folder.
-
-The locked Tauri dependencies require Rust 1.92 or later. If a direct
-`cargo run` picks up a system compiler such as Rust 1.85.1, use the pnpm
-commands above. To check the pinned compiler explicitly, run
-`rustup run --install 1.100.1 rustc --version`.
-
-## Run the Linux desktop smoke test
-
-Install `tauri-driver` with
-`rustup run --install 1.100.1 cargo install --locked tauri-driver`. Install
-WebKitWebDriver through your distribution's WebKitGTK WebDriver package. The
-headless command also needs Xvfb, Xauth, and D-Bus.
+For the native smoke test on Linux, install the `webkit2gtk-driver`,
+`xvfb`, `xauth`, and `dbus-x11` packages. Run the following commands with
+Rustup's `cargo` and its installed binaries on your `PATH`.
 
 ```sh
-pnpm run build:desktop
-rustup run --install 1.100.1 cargo build --locked --bin clinic-app --bin clinic-installer
-dbus-run-session -- xvfb-run -a pnpm run test:e2e target/debug/clinic-app target/debug/clinic-installer
+pnpm run build:bin
+cargo install --locked tauri-driver
+dbus-run-session -- xvfb-run -a pnpm run test:e2e bin/clinic-app bin/clinic-installer
 ```
+
+CI also runs the Rust workspace checks, coverage gates, and dependency audits.
+See [CI](.github/workflows/ci.yml) for the full build matrix and commands.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [`apps/clinic-app`](apps/clinic-app) | Tauri desktop workspace and static Next.js frontend |
+| [`apps/clinic-installer`](apps/clinic-installer) | Tauri installer and Persian welcome screen |
+| [`packages/ui`](packages/ui) | Shared RTL components, Persian catalog, fonts, and themes |
+| [`crates`](crates) | Rust workspace for domain logic, storage, localization, and licensing |
+| [`docs`](docs) | Architecture, decisions, and Persian terminology |
