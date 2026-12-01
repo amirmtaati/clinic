@@ -85,9 +85,9 @@ jobs:
           if-no-files-found: error
 
   desktop-smoke:
-    name: Desktop smoke test (WebKitGTK)
+    name: Desktop binaries and smoke test (Debian 12)
     runs-on: ubuntu-latest
-    container: debian:trixie-slim
+    container: debian:bookworm-slim
     defaults:
       run:
         shell: bash
@@ -121,6 +121,8 @@ jobs:
           toolchain: ${{ env.CLINIC_RUST_TOOLCHAIN }}
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: debian-bookworm
 
       - name: Build the two native binaries
         run: cargo build --locked --bin clinic-app --bin clinic-installer
@@ -137,6 +139,18 @@ jobs:
           runuser -u clinic-test -- env PATH="/usr/local/libexec/clinic-smoke:$PATH" LIBGL_ALWAYS_SOFTWARE=1 \
             dbus-run-session -- xvfb-run -a \
             node scripts/test-desktop.mjs target/debug/clinic-app target/debug/clinic-installer
+
+      - name: Stage Debian desktop test binaries
+        run: node scripts/stage-desktop-binaries.mjs
+
+      - name: Upload the tested Debian binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinic-desktop-Debian12-X64
+          path: |
+            bin/
+            README.md
+          if-no-files-found: error
 
   coverage:
     name: coverage (core, i18n, license)

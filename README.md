@@ -23,8 +23,16 @@ Sign in to GitHub, open a successful run of the
 and download its `clinic-desktop` artifact for your operating system and CPU
 architecture. These are unsigned development builds. You need the OS WebView
 runtime (WebView2, WebKitGTK 4.1, or WKWebView) and a graphical session.
-Use the Linux artifact on a distribution with glibc and GTK libraries compatible
-with the Ubuntu GitHub Actions runner.
+Use `clinic-desktop-Debian12-X64` on Debian 12 (Bookworm) x86-64. This is the
+same pair of executables tested by the Debian WebDriver job. Install their
+runtime libraries with:
+
+```sh
+sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3
+```
+
+The generic Linux artifact targets a distribution with glibc and GTK libraries
+compatible with the Ubuntu GitHub Actions runner.
 Extract the archive and open its `bin/` directory. On Linux or macOS, run
 `chmod +x clinic-app clinic-installer` before launching `./clinic-app` or
 `./clinic-installer`. On Windows, open the corresponding `.exe`.
