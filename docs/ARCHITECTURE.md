@@ -56,6 +56,10 @@ public patient identifier through `PatientId`. Formatting a patient ID is
 deterministic. The database allocator will supply its sequence within the
 patient insertion transaction.
 
+Code Melli and mobile numbers are validated types in clinic-core. Their parsers
+and the patient ID parser reuse digit conversion from clinic-i18n. The locale
+crate also supplies separate functions for stored text and derived search keys.
+
 ## Tech Stack (SPEC §3)
 - **Backend**: Rust stable, edition 2021, `rust-toolchain.toml` pinned
 - **Desktop shell**: Tauri 2 (OS WebView — WebView2/WebKitGTK/WKWebView)

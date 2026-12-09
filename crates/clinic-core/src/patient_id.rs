@@ -105,11 +105,7 @@ impl FromStr for PatientId {
 }
 
 fn decimal_digit(character: char) -> Option<u64> {
-    let zero = match character {
-        '0'..='9' => '0',
-        '۰'..='۹' => '۰',
-        '٠'..='٩' => '٠',
-        _ => return None,
-    };
-    Some(u64::from(u32::from(character) - u32::from(zero)))
+    clinic_i18n::ascii_digit(character)?
+        .to_digit(10)
+        .map(u64::from)
 }

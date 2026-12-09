@@ -89,3 +89,13 @@ Patient ID formatting emits the specified uppercase ASCII form. Parsing
 accepts Persian and Arabic-Indic decimal digits and rejects leading zeros.
 The type converts between text and a sequence. Allocation belongs in the
 database transaction that inserts the patient.
+
+## ADR-015: Shared input normalization (SPEC §0, §4.3, §5.5)
+
+Keep locale transformations in clinic-i18n so all domain parsers use the same
+three digit scripts. Use the small MIT/Apache-2.0 unicode-normalization crate
+for maintained Unicode decomposition and combining-mark tables. Apply these
+lossy transformations only to search keys. Stored text retains its marks and
+half-spaces. Mobile input accepts the local and E.164 spellings, in any mix of
+supported digits. Display emits E.164 for storage, with local digits exposed
+separately for presentation.

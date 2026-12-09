@@ -1,6 +1,4 @@
 //! `clinic-i18n` — Jalali calendar, Persian digits, number and currency formatting.
-//!
-//! This crate is currently a scaffold; functionality lands in later milestones.
 
 #![forbid(unsafe_code)]
 #![cfg_attr(
@@ -12,6 +10,10 @@
         clippy::indexing_slicing
     )
 )]
+
+mod normalization;
+
+pub use normalization::{ascii_digit, normalize_input, search_key};
 
 /// The name of this crate, as published in its `Cargo.toml`.
 pub const CRATE_NAME: &str = "clinic-i18n";
