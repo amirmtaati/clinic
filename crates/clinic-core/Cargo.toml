@@ -14,3 +14,6 @@ thiserror = "2"
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }
+
+[dependencies.clinic-i18n]
+path = "../clinic-i18n"

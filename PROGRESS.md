@@ -4,7 +4,9 @@
 
 `clinic-core` now has checked integer-Rial arithmetic and the patient ID
 formatter and parser. Tests cover the required identifier vectors, localized
-digits, integer limits, and round-trip and arithmetic properties. Persistent
+digits, integer limits, and round-trip and arithmetic properties. Code Melli and Iranian mobile parsers now accept localized digits and emit
+canonical ASCII identifiers. Shared locale helpers preserve marks and half-spaces
+in stored names and fold them in derived search keys. Persistent
 patient ID allocation is part of the upcoming database milestone work.
 
 ## M0 foundation
@@ -52,6 +54,5 @@ CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Next
 
-Continue M1 with Code Melli validation, Iranian phone normalization, and shared
-Persian input normalization. Prefixed visit, bill, and payment identifiers and
-transactional allocation are upcoming foundation work.
+Continue M1 with prefixed visit, bill, and payment identifiers. Persistent
+allocation belongs in the database transaction that inserts each record.

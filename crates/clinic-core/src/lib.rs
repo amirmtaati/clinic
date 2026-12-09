@@ -11,11 +11,15 @@
     )
 )]
 
+mod code_melli;
 mod money;
 mod patient_id;
+mod phone_number;
 
+pub use code_melli::{CodeMelli, CodeMelliError};
 pub use money::{Money, MoneyOverflow};
 pub use patient_id::{PatientId, PatientIdError};
+pub use phone_number::{PhoneNumber, PhoneNumberError};
 
 /// The name of this crate, as published in its `Cargo.toml`.
 pub const CRATE_NAME: &str = "clinic-core";

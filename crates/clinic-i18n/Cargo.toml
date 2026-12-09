@@ -10,3 +10,4 @@ description = "Jalali calendar, Persian digits, number and currency formatting"
 workspace = true
 
 [dependencies]
+unicode-normalization = "0.1"
