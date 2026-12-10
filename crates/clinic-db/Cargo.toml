@@ -10,3 +10,10 @@ description = "SQLite/SQLCipher persistence, repositories and migrations"
 workspace = true
 
 [dependencies]
+clinic-core = { path = "../clinic-core" }
+refinery = { version = "0.10", default-features = false, features = ["rusqlite"] }
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl", "backup", "codec"] }
+tempfile = "3"
+thiserror = "2"
+zeroize = "1"
+time = { version = "0.3", features = ["parsing"] }

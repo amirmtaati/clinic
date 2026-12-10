@@ -53,7 +53,7 @@ clinic-license                  ← license format, state machine
 
 The core exposes checked integer-Rial arithmetic through `Money` and the
 public patient identifier through `PatientId`. Formatting a patient ID is
-deterministic. The database allocator will supply its sequence within the
+deterministic. The database allocator supplies its sequence within the
 patient insertion transaction. VisitId, BillId, and PaymentId wrap one-based
 counters. Each type enforces its own prefix and formats at least six digits.
 Formatting and parsing do not allocate a database sequence.
@@ -61,6 +61,13 @@ Formatting and parsing do not allocate a database sequence.
 Code Melli and mobile numbers are validated types in clinic-core. Their parsers
 and the patient ID parser reuse digit conversion from clinic-i18n. The locale
 crate also supplies separate functions for stored text and derived search keys.
+
+Database::open accepts a path, an unwrapped 32-byte key and a backup directory.
+It serializes upgrades, verifies migration history and publishes checked encrypted
+snapshots. Database::write runs repository changes, counter updates and audit
+entries in one immediate transaction. Migration locks exclude repository writers.
+Counter values use SQLite signed integers, with NULL marking permanent exhaustion.
+The first patient sequence is zero and the other counters start at one.
 
 ## Tech Stack (SPEC §3)
 - **Backend**: Rust stable, edition 2021, `rust-toolchain.toml` pinned

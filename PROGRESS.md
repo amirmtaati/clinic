@@ -6,8 +6,12 @@
 formatter and parser. Tests cover the required identifier vectors, localized
 digits, integer limits, and round-trip and arithmetic properties. Code Melli and Iranian mobile parsers now accept localized digits and emit
 canonical ASCII identifiers. Shared locale helpers preserve marks and half-spaces
-in stored names and fold them in derived search keys. Persistent
-patient ID allocation is part of the upcoming database milestone work.
+in stored names and fold them in derived search keys.
+
+`clinic-db` opens encrypted WAL databases, validates embedded migration history,
+and snapshots existing versions before upgrading. Its immediate transactions
+support all four ID counters and append-only audit entries. The crate is ready
+for repositories. The desktop shell does not yet provision a key or open a database.
 
 ## M0 foundation
 
@@ -54,6 +58,5 @@ CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Next
 
-Visit, bill, and payment IDs now support one-based counters, six-digit minimum
-padding, and localized input. Continue M1 with the SQLCipher database foundation,
-including forward-only migrations and allocation within each insert transaction.
+Continue M1 with Rust Jalali conversion and Persian number/currency formatting
+in clinic-i18n. License verification, state transitions and developer tools also remain.

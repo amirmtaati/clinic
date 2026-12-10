@@ -99,3 +99,18 @@ lossy transformations only to search keys. Stored text retains its marks and
 half-spaces. Mobile input accepts the local and E.164 spellings, in any mix of
 supported digits. Display emits E.164 for storage, with local digits exposed
 separately for presentation.
+
+## ADR-016: Encrypted database initialization and transactional counters
+
+Use rusqlite with bundled SQLCipher and vendored OpenSSL as in ADR-002.
+Use refinery for embedded migration history and checksum verification. Use
+tempfile to publish a completed encrypted pre-migration snapshot without
+overwriting an earlier backup, and zeroize for temporary raw-key encodings.
+Serialize migration runners with an OS file lock. Keep the four independent
+counters in SQLite and require a live write transaction to allocate an ID.
+The caller supplies the unwrapped 32-byte database key. Provisioning and key
+wrapping belong to the licensing integration.
+
+Validate persisted migration timestamps with the same RFC 3339 parser as refinery
+before invoking its SQLite driver. For the specified bundled SQLCipher build,
+scope the SQLite blessing and WTFPL license allowances to sqlcipher-src alone.
