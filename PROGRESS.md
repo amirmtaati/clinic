@@ -54,5 +54,6 @@ CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Next
 
-Continue M1 with prefixed visit, bill, and payment identifiers. Persistent
-allocation belongs in the database transaction that inserts each record.
+Visit, bill, and payment IDs now support one-based counters, six-digit minimum
+padding, and localized input. Continue M1 with the SQLCipher database foundation,
+including forward-only migrations and allocation within each insert transaction.

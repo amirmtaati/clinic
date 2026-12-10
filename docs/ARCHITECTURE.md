@@ -54,7 +54,9 @@ clinic-license                  ← license format, state machine
 The core exposes checked integer-Rial arithmetic through `Money` and the
 public patient identifier through `PatientId`. Formatting a patient ID is
 deterministic. The database allocator will supply its sequence within the
-patient insertion transaction.
+patient insertion transaction. VisitId, BillId, and PaymentId wrap one-based
+counters. Each type enforces its own prefix and formats at least six digits.
+Formatting and parsing do not allocate a database sequence.
 
 Code Melli and mobile numbers are validated types in clinic-core. Their parsers
 and the patient ID parser reuse digit conversion from clinic-i18n. The locale
