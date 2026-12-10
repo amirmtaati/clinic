@@ -11,8 +11,12 @@
     )
 )]
 
+mod calendar;
+mod display;
 mod normalization;
 
+pub use calendar::{CalendarError, JalaliDate, TEHRAN_TIME_ZONE};
+pub use display::{format_currency, format_integer, persian_digits, CurrencyUnit};
 pub use normalization::{ascii_digit, normalize_input, search_key};
 
 /// The name of this crate, as published in its `Cargo.toml`.

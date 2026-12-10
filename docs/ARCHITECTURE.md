@@ -69,6 +69,11 @@ entries in one immediate transaction. Migration locks exclude repository writers
 Counter values use SQLite signed integers, with NULL marking permanent exhaustion.
 The first patient sequence is zero and the other counters start at one.
 
+For a stored instant, clinic-i18n resolves the clinic time zone before converting
+the resulting local date to Jalali. Gregorian civil dates such as birthdays
+convert directly. Money display accepts signed integer Rials and a display unit.
+Desktop calendar previews continue to use the WebView's Persian Intl formatter.
+
 ## Tech Stack (SPEC §3)
 - **Backend**: Rust stable, edition 2021, `rust-toolchain.toml` pinned
 - **Desktop shell**: Tauri 2 (OS WebView — WebView2/WebKitGTK/WKWebView)

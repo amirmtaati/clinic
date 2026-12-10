@@ -114,3 +114,13 @@ wrapping belong to the licensing integration.
 Validate persisted migration timestamps with the same RFC 3339 parser as refinery
 before invoking its SQLite driver. For the specified bundled SQLCipher build,
 scope the SQLite blessing and WTFPL license allowances to sqlcipher-src alone.
+
+## ADR-017: Civil dates and exact Persian display (SPEC §0, §5.1–5.2)
+
+Use ICU4X's Persian calendar for validated civil dates and conversion in both
+directions. Use Jiff's bundled IANA database when converting an instant to
+the clinic's local date. This keeps the result independent of the host zone
+and works offline. Date-only patient fields need no time zone conversion.
+Keep presentation in clinic-i18n. Callers pass Money::rials() and select the
+display unit. Retain a single fractional Toman digit when needed to show
+the exact amount in Rials.

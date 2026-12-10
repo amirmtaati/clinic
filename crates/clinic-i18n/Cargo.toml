@@ -11,3 +11,6 @@ workspace = true
 
 [dependencies]
 unicode-normalization = "0.1"
+icu_calendar = { version = "2.4", default-features = false }
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+thiserror = "2"

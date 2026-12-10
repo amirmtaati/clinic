@@ -13,6 +13,11 @@ and snapshots existing versions before upgrading. Its immediate transactions
 support all four ID counters and append-only audit entries. The crate is ready
 for repositories. The desktop shell does not yet provision a key or open a database.
 
+The Rust locale crate converts Jalali and Gregorian civil dates, resolves UTC
+timestamps in the clinic's IANA time zone, and formats Persian dates, numbers,
+and exact Rial/Toman amounts. Tests cover leap Esfand, Nowruz boundaries,
+historical Tehran DST, and the full signed Rial range.
+
 ## M0 foundation
 
 The shared UI package now has a Button, light/dark/system theme controls,
@@ -58,5 +63,5 @@ CI and `pnpm run build:bin` stage the executables in `bin/`.
 
 ## Next
 
-Continue M1 with Rust Jalali conversion and Persian number/currency formatting
-in clinic-i18n. License verification, state transitions and developer tools also remain.
+Continue M1 with the license formats and verification contracts in SPEC §8,
+followed by the license state machine and development tools.
