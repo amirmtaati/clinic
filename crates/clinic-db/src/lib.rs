@@ -11,8 +11,13 @@
     )
 )]
 
+pub mod api;
 mod database;
+mod operations;
+mod queries;
 mod records;
+mod session;
+pub use session::Clinic;
 
 pub use database::Database;
 pub use records::{
@@ -22,6 +27,9 @@ pub use records::{
 /// Database operations fail closed on incompatible schemas, key errors, or backup failure.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    /// A domain constraint failed. Only static error codes may cross IPC.
+    #[error("{0}")]
+    Rule(&'static str),
     /// `SQLCipher` could not complete the operation.
     #[error("database operation failed")]
     Sql(#[from] rusqlite::Error),

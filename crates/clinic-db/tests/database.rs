@@ -57,10 +57,22 @@ fn migration_preserves_live_wal_data_and_encrypted_previous_schema() -> TestResu
     std::fs::remove_file(&backups)?;
     let mut db = Database::open(&path, &[17; 32], &backups)?;
     assert_eq!(db.write(allocate_patient)?.to_string(), "F1");
-    assert_eq!(version(&previous)?, 2);
+    assert_eq!(version(&previous)?, 3);
     let files = std::fs::read_dir(&backups)?.collect::<Result<Vec<_>, _>>()?;
-    assert_eq!(files.len(), 1);
-    let file = files.first().ok_or("missing snapshot")?.path();
+    assert_eq!(files.len(), 2);
+    let snapshot_for = |prefix: &str| {
+        files.iter().map(std::fs::DirEntry::path).find(|p| {
+            p.file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with(prefix))
+        })
+    };
+    let file = snapshot_for("before-v2-").ok_or("missing snapshot")?;
+    let v2 = fixture_connection(&snapshot_for("before-v3-").ok_or("missing v2 snapshot")?)?;
+    assert_eq!(version(&v2)?, 2);
+    assert_eq!(
+        v2.query_row("SELECT count(*) FROM audit_log", [], |r| r.get::<_, i64>(0))?,
+        0
+    );
     assert!(Connection::open(&file)?
         .query_row("SELECT count(*) FROM sqlite_schema", [], |r| r
             .get::<_, i64>(0))
@@ -74,8 +86,9 @@ fn migration_preserves_live_wal_data_and_encrypted_previous_schema() -> TestResu
     )?;
     assert_eq!(next, 500);
     drop(snapshot);
+    drop(v2);
     drop(Database::open(&path, &[17; 32], &backups)?);
-    assert_eq!(std::fs::read_dir(backups)?.count(), 1);
+    assert_eq!(std::fs::read_dir(backups)?.count(), 2);
     Ok(())
 }
 
@@ -175,7 +188,7 @@ fn refuses_incompatible_or_corrupt_migration_history() -> TestResult {
     let mut db = Database::open(&path, &[17; 32], &backups)?;
     let external = fixture_connection(&path)?;
     external.execute(
-        "UPDATE refinery_schema_history SET version=3 WHERE version=2",
+        "UPDATE refinery_schema_history SET version=4 WHERE version=3",
         [],
     )?;
     assert!(matches!(
@@ -187,7 +200,7 @@ fn refuses_incompatible_or_corrupt_migration_history() -> TestResult {
         Err(clinic_db::Error::UnknownSchema)
     ));
     external.execute(
-        "UPDATE refinery_schema_history SET version=2, applied_on='bad timestamp' WHERE version=3",
+        "UPDATE refinery_schema_history SET version=3, applied_on='bad timestamp' WHERE version=4",
         [],
     )?;
     assert!(matches!(
@@ -219,5 +232,23 @@ fn last_counter_commits_once_and_exhaustion_survives_reopen() -> TestResult {
         Err(clinic_db::Error::CounterExhausted)
     ));
     assert_eq!(db.write(allocate_bill)?.to_string(), "B-000001");
+    Ok(())
+}
+
+#[test]
+fn snapshot_restore_and_export() -> TestResult {
+    let dir = tempdir()?;
+    let key = [17; 32];
+    let mut db = Database::open(&dir.path().join("clinic.db"), &key, dir.path())?;
+    db.write(allocate_patient)?;
+    let file = db.backup(&key, dir.path(), "manual")?;
+    db.write(allocate_patient)?;
+    assert!(db.restore(&file, &[18; 32], dir.path()).is_err());
+    db.restore(&file, &key, dir.path())?;
+    assert_eq!(db.write(allocate_patient)?.to_string(), "A3");
+    let output = db.export(dir.path())?;
+    let data: serde_json::Value = serde_json::from_slice(&std::fs::read(output)?)?;
+    assert!(data.get("patients").is_some());
+    assert!(data.get("users").is_none());
     Ok(())
 }

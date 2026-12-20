@@ -112,7 +112,12 @@ fn migrate(connection: &mut Connection, key: &[u8; 32], backup_dir: &Path) -> Re
             .iter()
             .filter(|m| m.version() > version)
         {
-            snapshot(connection, key, backup_dir, migration.version())?;
+            snapshot(
+                connection,
+                key,
+                backup_dir,
+                &format!("before-v{}", migration.version()),
+            )?;
             embedded::migrations::runner()
                 .set_grouped(true)
                 .set_target(refinery::Target::Version(migration.version()))
@@ -169,7 +174,12 @@ fn verify_history(
     Ok(version)
 }
 
-fn snapshot(connection: &Connection, key: &[u8; 32], dir: &Path, target: i32) -> Result<(), Error> {
+fn snapshot(
+    connection: &Connection,
+    key: &[u8; 32],
+    dir: &Path,
+    prefix: &str,
+) -> Result<PathBuf, Error> {
     fs::create_dir_all(dir)?;
     let temp = tempfile::NamedTempFile::new_in(dir)?;
     let mut copy = keyed_connection(temp.path(), key)?;
@@ -187,9 +197,153 @@ fn snapshot(connection: &Connection, key: &[u8; 32], dir: &Path, target: i32) ->
         .file_name()
         .ok_or(Error::Configuration)?
         .to_string_lossy();
-    let path = dir.join(format!("before-v{target}-{filename}.db"));
-    temp.persist_noclobber(path).map_err(|e| e.error)?;
+    let path = dir.join(format!("{prefix}-{filename}.db"));
+    temp.persist_noclobber(&path).map_err(|e| e.error)?;
     #[cfg(unix)]
     fs::File::open(dir)?.sync_all()?;
-    Ok(())
+    Ok(path)
 }
+
+impl Database {
+    /// Publish an encrypted, integrity-checked backup without overwriting any existing file.
+    ///
+    /// # Errors
+    /// Returns an error if the copy or integrity check fails.
+    pub fn backup(&self, key: &[u8; 32], dir: &Path, prefix: &str) -> Result<PathBuf, Error> {
+        if !prefix
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        {
+            return Err(Error::Configuration);
+        }
+        snapshot(&self.connection, key, dir, prefix)
+    }
+
+    /// Validate a same-version snapshot and restore through SQLite's atomic backup API.
+    ///
+    /// # Errors
+    /// Rejects incompatible snapshots or failure to preserve the current database.
+    pub fn restore(&mut self, path: &Path, key: &[u8; 32], dir: &Path) -> Result<(), Error> {
+        if !path.is_file() {
+            return Err(Error::Configuration);
+        }
+        let lock = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&self.lock_path)?;
+        lock.lock()?;
+        let mut source = keyed_connection(path, key)?;
+        let source = source.transaction()?;
+        let version = verify_history(&source, embedded::migrations::runner().get_migrations())?;
+        if version != self.version
+            || source.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? != "ok"
+            || source.prepare("PRAGMA foreign_key_check")?.exists([])?
+        {
+            return Err(Error::Configuration);
+        }
+        // The source and destination must be protected by the same DEK.
+        let live = self.connection.path().ok_or(Error::Configuration)?;
+        drop(keyed_connection(Path::new(live), key)?);
+        self.backup(key, dir, "before-restore")?;
+        // Preserve all live public ID high-water marks, including exhausted counters.
+        // Stage first so a failed restore cannot publish half-reconciled data.
+        let staging = tempfile::NamedTempFile::new_in(dir)?;
+        let mut restored = keyed_connection(staging.path(), key)?;
+        if Backup::new(&source, &mut restored)?.step(-1)? != StepResult::Done {
+            return Err(Error::Configuration);
+        }
+        let mut counters = self
+            .connection
+            .prepare("SELECT name,next_value FROM sequences")?;
+        let mut rows = counters.query([])?;
+        while let Some(row) = rows.next()? {
+            let name: String = row.get(0)?;
+            let next: Option<i64> = row.get(1)?;
+            if restored.execute(
+                "UPDATE sequences SET next_value=max(next_value,?) WHERE name=?",
+                rusqlite::params![next, name],
+            )? != 1
+            {
+                return Err(Error::Configuration);
+            }
+        }
+        drop(rows);
+        drop(counters);
+        if Backup::new(&restored, &mut self.connection)?.step(-1)? != StepResult::Done {
+            return Err(Error::Configuration);
+        }
+        Ok(())
+    }
+
+    /// Stream a consistent JSON export into a private file, excluding credentials and search keys.
+    ///
+    /// # Errors
+    /// No file is published on serialization, storage or database errors.
+    pub fn export(&mut self, dir: &Path) -> Result<PathBuf, Error> {
+        fs::create_dir_all(dir)?;
+        let mut file = tempfile::Builder::new()
+            .prefix("clinic-")
+            .suffix(".json")
+            .tempfile_in(dir)?;
+        self.write(|tx| {
+            let mut writer = std::io::BufWriter::new(file.as_file_mut());
+            writer.write_all(b"{")?;
+            for (index, (table, sql)) in EXPORT.iter().enumerate() {
+                if index > 0 {
+                    writer.write_all(b",")?;
+                }
+                write!(writer, "\"{table}\":[")?;
+                let mut statement = tx.prepare(sql)?;
+                let mut cursor = statement.query([])?;
+                let mut first = true;
+                while let Some(row) = cursor.next()? {
+                    if !first {
+                        writer.write_all(b",")?;
+                    }
+                    first = false;
+                    let mut object = serde_json::Map::new();
+                    for (i, name) in row.as_ref().column_names().enumerate() {
+                        if matches!(name, "id" | "search" | "sort_key") {
+                            continue;
+                        }
+                        let value = match row.get_ref(i)? {
+                            rusqlite::types::ValueRef::Null => serde_json::Value::Null,
+                            rusqlite::types::ValueRef::Integer(n) => {
+                                serde_json::Value::String(n.to_string())
+                            }
+                            rusqlite::types::ValueRef::Text(_) => {
+                                serde_json::Value::String(row.get(i)?)
+                            }
+                            _ => return Err(Error::Configuration),
+                        };
+                        object.insert(name.into(), value);
+                    }
+                    serde_json::to_writer(&mut writer, &object).map_err(std::io::Error::other)?;
+                }
+                writer.write_all(b"]")?;
+            }
+            writer.write_all(b"}")?;
+            writer.flush()?;
+            Ok(())
+        })?;
+        file.as_file().sync_all()?;
+        Ok(file.keep().map_err(|e| e.error)?.1)
+    }
+}
+
+const EXPORT: &[(&str, &str)] = &[
+    ("patients", "SELECT * FROM patients"),
+    ("insurance_providers", "SELECT * FROM insurance_providers"),
+    ("services", "SELECT * FROM services"),
+    ("service_consumables", "SELECT * FROM service_consumables"),
+    ("items", "SELECT * FROM items"),
+    ("stock_movements", "SELECT * FROM stock_movements"),
+    ("visits", "SELECT * FROM visits"),
+    ("visit_services", "SELECT * FROM visit_services"),
+    ("bills", "SELECT * FROM balances"),
+    ("bill_lines", "SELECT * FROM bill_lines"),
+    ("payments", "SELECT * FROM payments"),
+    ("expenses", "SELECT * FROM expenses"),
+    ("settings", "SELECT * FROM settings WHERE key='clinic'"),
+    ("audit_log", "SELECT * FROM audit_log"),
+];
