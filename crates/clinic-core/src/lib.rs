@@ -42,3 +42,4 @@ mod tests {
         assert_eq!(crate_name(), "clinic-core");
     }
 }
+pub mod workflow;

@@ -136,3 +136,21 @@ issuers are separate workspace tools and have no production trust by default.
 These maintained MIT/Apache or BSD libraries avoid custom cryptography.
 Use a five-minute tolerance for clock rollback and UTC seconds for the
 14-day warning and inclusive seven-day grace boundaries.
+
+## ADR-019: Clinic records and desktop contract (§4–6)
+
+Serialize typed Rust requests and replies using serde and generate the
+TypeScript declarations with ts-rs. Send Rials as decimal strings so that
+the full i64 range survives the WebView. Use opaque public handles for
+catalogs. Materialize normalized search text and ICU4X Persian sort keys
+when saving a patient. Keep internal row IDs inside SQL. Use the existing
+immediate transaction for writes, including the audit record and counter.
+Use Argon2id with a random salt for the local owner. These libraries are
+MIT/Apache or Unicode licensed and require no external services.
+
+Quantities count whole units of the item's chosen measure. Track carrying
+value in Rials. Allocate a proportional share at consumption, rounding to
+nearest Rial (half up) and retaining the residual until the last unit.
+Negative stock requires a reason. Retain the last known unit cost while
+negative, and rebase on the next purchase crossing zero. Voiding requires
+an unpaid bill to avoid silently losing receipts without a refund policy.
