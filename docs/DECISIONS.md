@@ -124,3 +124,15 @@ and works offline. Date-only patient fields need no time zone conversion.
 Keep presentation in clinic-i18n. Callers pass Money::rials() and select the
 display unit. Retain a single fractional Toman digit when needed to show
 the exact amount in Rials.
+
+## ADR-018: Offline license boundary (§8)
+
+Use serde and serde_json for strict versioned payloads, base64 for unpadded
+URL segments, time for RFC 3339, and ed25519-dalek strict verification on the
+original ASCII payload segment. Use RustCrypto SHA-256, HKDF and authenticated
+XChaCha20-Poly1305 wrapping with an OS-generated nonce. Keep the 32-byte seed
+and unwrapped key out of IPC. Keys are pinned by ID by the host. Development
+issuers are separate workspace tools and have no production trust by default.
+These maintained MIT/Apache or BSD libraries avoid custom cryptography.
+Use a five-minute tolerance for clock rollback and UTC seconds for the
+14-day warning and inclusive seven-day grace boundaries.

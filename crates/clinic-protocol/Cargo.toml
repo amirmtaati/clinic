@@ -10,3 +10,5 @@ description = "shared request/response types for activation and manifests"
 workspace = true
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+zeroize = "1"

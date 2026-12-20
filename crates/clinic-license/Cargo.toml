@@ -10,3 +10,14 @@ description = "license format, verification, machine fingerprint and lock state 
 workspace = true
 
 [dependencies]
+clinic-protocol = { path = "../clinic-protocol" }
+base64 = "0.22"
+ed25519-dalek = "2"
+serde_json = "1"
+sha2 = "0.10"
+hkdf = "0.12"
+chacha20poly1305 = "0.10"
+time = { version = "0.3", features = ["parsing","formatting"] }
+zeroize = "1"
+thiserror = "2"
+getrandom = "0.3"

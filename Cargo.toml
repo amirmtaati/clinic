@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
+  "tools/keygen",
+  "tools/mock-license-server",
   "apps/clinic-app/src-tauri",
   "apps/clinic-installer/src-tauri",
   "crates/clinic-core",
