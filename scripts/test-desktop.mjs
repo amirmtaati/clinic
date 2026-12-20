@@ -109,6 +109,20 @@ async function checkApp(binary, heading, verifyScreen) {
         `${theme} theme to apply`,
       );
     }
+    if (binary === binaries[0]) {
+      const access = await execute(`
+        return window.__TAURI_INTERNALS__.invoke("clinic", {
+          payload: JSON.stringify({ action: "status" })
+        }).then(({ kind, locked }) => ({ kind, locked }));
+      `);
+      assert.deepEqual(access, { kind: "access", locked: true });
+      const denied = await execute(`
+        return window.__TAURI_INTERNALS__.invoke("clinic", {
+          payload: JSON.stringify({ action: "run", request: { op: "settings" } })
+        }).then(() => false, (code) => code === "locked");
+      `);
+      assert.equal(denied, true);
+    }
     await verifyScreen(execute);
     console.log(`Passed desktop smoke check for ${binary}`);
   } finally {

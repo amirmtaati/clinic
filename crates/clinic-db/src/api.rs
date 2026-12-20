@@ -20,7 +20,8 @@ pub struct Usage {
 
 /// Clinical commands. The host supplies identity, clock, database and access policy.
 #[derive(Deserialize, TS)]
-#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+#[serde(tag = "op", rename_all = "snake_case")]
+#[serde(deny_unknown_fields)]
 pub enum Request {
     SavePatient {
         id: Option<String>,
@@ -324,7 +325,8 @@ pub fn typescript() -> String {
 
 /// The desktop exposes one session endpoint. Setup, unlock and lock are explicit.
 #[derive(Deserialize, TS)]
-#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+#[serde(tag = "action", rename_all = "snake_case")]
+#[serde(deny_unknown_fields)]
 pub enum Command {
     Status,
     Setup {

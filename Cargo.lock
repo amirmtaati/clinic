@@ -451,8 +451,13 @@ dependencies = [
 name = "clinic-app"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "clinic-db",
+ "clinic-license",
+ "serde_json",
  "tauri",
  "tauri-build",
+ "zeroize",
 ]
 
 [[package]]

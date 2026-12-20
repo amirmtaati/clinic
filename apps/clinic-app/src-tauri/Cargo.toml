@@ -13,6 +13,11 @@ tauri-build = "2"
 
 [dependencies]
 tauri = "2"
+clinic-db = { path = "../../../crates/clinic-db" }
+clinic-license = { path = "../../../crates/clinic-license" }
+serde_json = "1"
+zeroize = "1"
+base64 = "0.22"
 
 [features]
 default = ["custom-protocol"]
