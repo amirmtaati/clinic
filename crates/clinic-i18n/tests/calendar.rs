@@ -105,3 +105,20 @@ fn round_trips_every_gregorian_day_from_1900_through_2100() -> Result<(), Box<dy
     }
     Ok(())
 }
+
+#[test]
+fn local_buckets_follow_nowruz_and_saturday() -> Result<(), CalendarError> {
+    let first = JalaliDate::new(1405, 1, 1)?;
+    let start = first.at_minute(0)?;
+    assert_eq!(start, 1_774_038_600);
+    assert_eq!(first.next_boundary("week")?.ymd(), (1405, 1, 8));
+    let last = JalaliDate::new(1404, 12, 29)?;
+    for unit in ["day", "week", "month", "quarter", "year"] {
+        assert_eq!(last.next_boundary(unit)?, first);
+    }
+    assert_eq!(first.next_boundary("quarter")?.ymd(), (1405, 4, 1));
+    assert_eq!(first.at_minute(90)?, start + 5400);
+    assert!(first.at_minute(1440).is_err());
+    assert!(first.next_boundary("other").is_err());
+    Ok(())
+}

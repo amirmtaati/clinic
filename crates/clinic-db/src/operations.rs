@@ -581,6 +581,6 @@ fn dispatch(tx: &Transaction<'_>, request: &Request, now: i64) -> Result<Reply> 
             )?;
             logged(tx, now, "settings", "clinic", "configure")
         }
-        _ => queries::read(tx, request),
+        _ => queries::read(tx, request, now),
     }
 }

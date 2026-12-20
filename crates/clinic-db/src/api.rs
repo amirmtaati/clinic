@@ -180,6 +180,19 @@ pub enum Request {
         #[ts(type = "number")]
         to: i64,
     },
+    LocalTime {
+        year: i32,
+        month: u8,
+        day: u8,
+        minute: u16,
+    },
+    Trend {
+        #[ts(type = "number")]
+        from: i64,
+        #[ts(type = "number")]
+        to: i64,
+        unit: String,
+    },
     Settings,
 }
 
@@ -221,10 +234,30 @@ row!(Group {
     value: String
 });
 
+/// A clipped chart interval, labeled by its first Jalali date.
+#[derive(Serialize, TS)]
+pub struct Point {
+    pub date: String,
+    pub billed: String,
+    pub collected: String,
+    pub operating: String,
+    pub net: String,
+    pub cogs: String,
+    pub visits: u32,
+    pub new_patients: u32,
+}
+
 /// Tagged IPC response. No internal row IDs, database errors or secrets.
 #[derive(Serialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Reply {
+    LocalTime {
+        #[ts(type = "number")]
+        seconds: i64,
+    },
+    Trend {
+        rows: Vec<Point>,
+    },
     Access {
         state: String,
         locked: bool,
@@ -282,6 +315,8 @@ pub enum Reply {
         operating: String,
         net: String,
         methods: Vec<Group>,
+        gross_services: Vec<Group>,
+        aging: Vec<Group>,
         expenses: Vec<Group>,
         visits: Vec<Group>,
         new_patients: u32,
@@ -312,6 +347,7 @@ pub fn typescript() -> String {
         Line::decl(),
         Payment::decl(),
         Group::decl(),
+        Point::decl(),
         Request::decl(),
         Command::decl(),
         Reply::decl(),
@@ -367,6 +403,8 @@ impl Request {
                 | Self::VisitDetails { .. }
                 | Self::Bills { .. }
                 | Self::Receipt { .. }
+                | Self::Trend { .. }
+                | Self::LocalTime { .. }
                 | Self::Finance { .. }
         )
     }

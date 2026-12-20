@@ -137,3 +137,76 @@ impl fmt::Display for JalaliDate {
         )
     }
 }
+
+impl JalaliDate {
+    fn civil(self) -> Result<jiff::civil::Date, CalendarError> {
+        let (y, m, d) = self.to_gregorian();
+        jiff::civil::Date::new(
+            i16::try_from(y).map_err(|_| CalendarError::InvalidDate)?,
+            i8::try_from(m).map_err(|_| CalendarError::InvalidDate)?,
+            i8::try_from(d).map_err(|_| CalendarError::InvalidDate)?,
+        )
+        .map_err(|_| CalendarError::InvalidDate)
+    }
+
+    /// Convert a wall time in Tehran to UTC seconds with IANA transition rules.
+    ///
+    /// # Errors
+    /// Rejects unsupported dates and minutes outside a day.
+    pub fn at_minute(self, minute: u16) -> Result<i64, CalendarError> {
+        if minute >= 1440 {
+            return Err(CalendarError::InvalidDate);
+        }
+        let zone = TimeZoneDatabase::bundled()
+            .get(TEHRAN_TIME_ZONE)
+            .map_err(|_| CalendarError::UnknownTimeZone)?;
+        let time = jiff::civil::Time::new(
+            i8::try_from(minute / 60).map_err(|_| CalendarError::InvalidDate)?,
+            i8::try_from(minute % 60).map_err(|_| CalendarError::InvalidDate)?,
+            0,
+            0,
+        )
+        .map_err(|_| CalendarError::InvalidDate)?;
+        self.civil()?
+            .to_datetime(time)
+            .to_zoned(zone)
+            .map(|z| z.timestamp().as_second())
+            .map_err(|_| CalendarError::InvalidTimestamp)
+    }
+
+    /// First day of the next local day, Saturday-first week, month, quarter or year.
+    ///
+    /// # Errors
+    /// Rejects unknown periods and unsupported dates.
+    pub fn next_boundary(self, unit: &str) -> Result<Self, CalendarError> {
+        use jiff::ToSpan;
+        let (y, m, _) = self.ymd();
+        let month = match unit {
+            "month" => m + 1,
+            "quarter" => (m - 1) / 3 * 3 + 4,
+            "year" => 13,
+            "day" | "week" => {
+                let days = if unit == "day" {
+                    1
+                } else {
+                    7 - self.weekday_index()
+                };
+                let date = self
+                    .civil()?
+                    .checked_add(i64::from(days).days())
+                    .map_err(|_| CalendarError::InvalidDate)?;
+                return Self::from_gregorian(
+                    i32::from(date.year()),
+                    date.month().unsigned_abs(),
+                    date.day().unsigned_abs(),
+                );
+            }
+            _ => return Err(CalendarError::InvalidDate),
+        };
+        if month > 12 {
+            Self::new(y.checked_add(1).ok_or(CalendarError::InvalidDate)?, 1, 1)
+        } else {
+            Self::new(y, month, 1)
+        }
+    }
+}

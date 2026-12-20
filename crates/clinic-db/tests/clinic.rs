@@ -199,3 +199,28 @@ fn empty_visits_and_non_overlapping_slots() -> Result<(), Box<dyn std::error::Er
     );
     Ok(())
 }
+
+#[test]
+fn trends_split_on_tehran_midnight() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = tempdir()?;
+    let mut db = Database::open(&dir.path().join("trend.db"), &[5; 32], dir.path())?;
+    let local = run(
+        &mut db,
+        json!({"op":"local_time","year":1405,"month":1,"day":1,"minute":0}),
+    )?;
+    assert_eq!(local["seconds"], 1_774_038_600);
+    for (amount, at) in [("50", 1_774_038_599), ("25", 1_774_038_600)] {
+        run(
+            &mut db,
+            json!({"op":"expense","amount":amount,"category":"rent","incurred_at":at}),
+        )?;
+    }
+    let points = run(
+        &mut db,
+        json!({"op":"trend","from":1_774_038_580,"to":1_774_038_601,"unit":"month"}),
+    )?;
+    assert_eq!(points["rows"][0]["net"], "-50");
+    assert_eq!(points["rows"][1]["net"], "-25");
+    assert_eq!(points["rows"][1]["date"], "1405-01-01");
+    Ok(())
+}

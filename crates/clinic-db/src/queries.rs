@@ -1,12 +1,12 @@
 use crate::{
     api::{
-        Bill, Group, Hours, Item, Line, Movement, Patient, Payment, Provider, Reply, Request,
-        Service, Usage, Visit,
+        Bill, Group, Hours, Item, Line, Movement, Patient, Payment, Point, Provider, Reply,
+        Request, Service, Usage, Visit,
     },
     Error,
 };
 use clinic_core::{workflow, Money};
-use clinic_i18n::search_key;
+use clinic_i18n::{search_key, JalaliDate, TEHRAN_TIME_ZONE};
 use rusqlite::{params, OptionalExtension, Params, Row, Transaction};
 
 fn rows<T>(
@@ -40,7 +40,7 @@ fn receipt(tx: &Transaction<'_>, bill: &str) -> Result<Reply, Error> {
     })
 }
 
-fn finance(tx: &Transaction<'_>, from: i64, to: i64) -> Result<Reply, Error> {
+fn totals(tx: &Transaction<'_>, from: i64, to: i64) -> Result<Point, Error> {
     if from >= to {
         return Err(Error::Rule("invalid_period"));
     }
@@ -55,33 +55,83 @@ fn finance(tx: &Transaction<'_>, from: i64, to: i64) -> Result<Reply, Error> {
     )?;
     let purchases=total("SELECT coalesce(sum(cost),0) FROM stock_movements WHERE kind='purchase' AND occurred_at>=? AND occurred_at<?")?;
     let cogs=total("SELECT coalesce(sum(cost),0) FROM stock_movements WHERE kind='consumption' AND occurred_at>=? AND occurred_at<?")?;
-    let outstanding: i64 = tx.query_row(
-        "SELECT coalesce(sum(total_due-paid),0) FROM balances WHERE voided_reason IS NULL",
-        [],
-        |r| r.get(0),
-    )?;
     let (operating, net) =
         workflow::cash(collected, purchases, expense).ok_or(Error::Rule("amount_overflow"))?;
-    let methods=rows(tx,"SELECT method label,CAST(sum(amount) AS TEXT) value FROM payments WHERE paid_at>=? AND paid_at<? GROUP BY method",period,Group::read)?;
-    let expenses=rows(tx,"SELECT category label,CAST(sum(amount) AS TEXT) value FROM expenses WHERE incurred_at>=?1 AND incurred_at<?2 GROUP BY category
-      UNION ALL SELECT 'inventory',CAST(sum(cost) AS TEXT) FROM stock_movements WHERE kind='purchase' AND occurred_at>=?1 AND occurred_at<?2 HAVING count(*)>0",period,Group::read)?;
-    let visits=rows(tx,"SELECT status label,CAST(count(*) AS TEXT) value FROM visits WHERE start>=? AND start<? GROUP BY status",period,Group::read)?;
     let new_patients = tx.query_row(
         "SELECT count(*) FROM patients WHERE created_at>=? AND created_at<?",
         period,
         |r| r.get(0),
     )?;
-    Ok(Reply::Finance {
+    let visits = tx.query_row(
+        "SELECT count(*) FROM visits WHERE start>=? AND start<?",
+        period,
+        |r| r.get(0),
+    )?;
+    let (y, m, d) = JalaliDate::from_unix_seconds(from, TEHRAN_TIME_ZONE)
+        .map_err(|_| Error::Rule("invalid_period"))?
+        .ymd();
+    Ok(Point {
+        date: format!("{y:04}-{m:02}-{d:02}"),
         billed: billed.rials().to_string(),
         collected: collected.rials().to_string(),
-        outstanding: outstanding.to_string(),
-        cogs: cogs.rials().to_string(),
         operating: operating.rials().to_string(),
         net: net.rials().to_string(),
+        cogs: cogs.rials().to_string(),
+        visits,
+        new_patients,
+    })
+}
+
+fn trend(tx: &Transaction<'_>, mut from: i64, to: i64, unit: &str) -> Result<Reply, Error> {
+    if from >= to {
+        return Err(Error::Rule("invalid_period"));
+    }
+    let mut points = Vec::new();
+    while from < to {
+        let end = JalaliDate::from_unix_seconds(from, TEHRAN_TIME_ZONE)
+            .and_then(|v| v.next_boundary(unit))
+            .and_then(|v| v.at_minute(0))
+            .map_err(|_| Error::Rule("invalid_period"))?
+            .min(to);
+        if end <= from || points.len() >= 400 {
+            return Err(Error::Rule("invalid_period"));
+        }
+        points.push(totals(tx, from, end)?);
+        from = end;
+    }
+    Ok(Reply::Trend { rows: points })
+}
+
+fn finance(tx: &Transaction<'_>, from: i64, to: i64, now: i64) -> Result<Reply, Error> {
+    let point = totals(tx, from, to)?;
+    let period = [from, to];
+    let outstanding: i64 = tx.query_row(
+        "SELECT coalesce(sum(total_due-paid),0) FROM balances WHERE voided_reason IS NULL",
+        [],
+        |r| r.get(0),
+    )?;
+    let methods=rows(tx,"SELECT method label,CAST(sum(amount) AS TEXT) value FROM payments WHERE paid_at>=? AND paid_at<? GROUP BY method",period,Group::read)?;
+    let expenses=rows(tx,"SELECT category label,CAST(sum(amount) AS TEXT) value FROM expenses WHERE incurred_at>=?1 AND incurred_at<?2 GROUP BY category
+      UNION ALL SELECT 'inventory',CAST(sum(cost) AS TEXT) FROM stock_movements WHERE kind='purchase' AND occurred_at>=?1 AND occurred_at<?2 HAVING count(*)>0",period,Group::read)?;
+    let visits=rows(tx,"SELECT status label,CAST(count(*) AS TEXT) value FROM visits WHERE start>=? AND start<? GROUP BY status",period,Group::read)?;
+    let gross_services=rows(tx,"SELECT l.name label,CAST(sum(l.line_total) AS TEXT) value FROM bills b JOIN bill_lines l ON l.bill=b.public_id
+        WHERE b.issued_at>=? AND b.issued_at<? AND b.voided_reason IS NULL GROUP BY l.name ORDER BY sum(l.line_total) DESC,l.name LIMIT 20",period,Group::read)?;
+    let aging=rows(tx,"SELECT CASE WHEN ?1-issued_at<31*86400 THEN '0-30' WHEN ?1-issued_at<61*86400 THEN '31-60'
+        WHEN ?1-issued_at<91*86400 THEN '61-90' ELSE '91+' END label,CAST(sum(total_due-paid) AS TEXT) value
+        FROM balances WHERE voided_reason IS NULL AND total_due>paid GROUP BY label ORDER BY label",[now],Group::read)?;
+    Ok(Reply::Finance {
+        billed: point.billed,
+        collected: point.collected,
+        outstanding: outstanding.to_string(),
+        cogs: point.cogs,
+        operating: point.operating,
+        net: point.net,
         methods,
         expenses,
         visits,
-        new_patients,
+        new_patients: point.new_patients,
+        gross_services,
+        aging,
     })
 }
 
@@ -115,7 +165,7 @@ pub(crate) fn settings(tx: &Transaction<'_>) -> Result<Reply, Error> {
     })
 }
 
-pub(crate) fn read(tx: &Transaction<'_>, request: &Request) -> Result<Reply, Error> {
+pub(crate) fn read(tx: &Transaction<'_>, request: &Request, now: i64) -> Result<Reply, Error> {
     Ok(match request{
         Request::Patients{query,archived,offset}=>Reply::Patients{rows:rows(tx,
           "SELECT public_id id,first_name,last_name,code_melli,phone,provider,member,notes,
@@ -138,7 +188,10 @@ pub(crate) fn read(tx: &Transaction<'_>, request: &Request) -> Result<Reply, Err
          AND (?5 IS NULL OR EXISTS(SELECT 1 FROM payments WHERE bill=b.public_id AND method=?5)) ORDER BY b.issued_at,b.id LIMIT 100 OFFSET ?6",
          params![from,to,patient,status,method,offset],Bill::read)?},
         Request::Receipt{bill}=>receipt(tx,bill)?,
-        Request::Finance{from,to}=>finance(tx,*from,*to)?,
+        Request::Finance{from,to}=>finance(tx,*from,*to,now)?,
+        Request::Trend{from,to,unit}=>trend(tx,*from,*to,unit)?,
+        Request::LocalTime{year,month,day,minute}=>Reply::LocalTime{seconds:JalaliDate::new(*year,*month,*day)
+            .and_then(|date|date.at_minute(*minute)).map_err(|_|Error::Rule("invalid_date"))?},
         Request::Settings=>settings(tx)?,
         _=>return Err(Error::Rule("invalid_request"))
     })

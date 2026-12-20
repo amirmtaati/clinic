@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { access } from "node:fs/promises";
+import { checkClinicFlow } from "./test-clinic-flow.mjs";
+import { tmpdir } from "node:os";
+import { access, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
@@ -12,9 +14,13 @@ assert.equal(
 );
 for (const binary of binaries) await access(binary);
 
+const fixture = process.env.CLINIC_TEST_LICENSE;
+if (fixture) assert.equal(process.platform, "linux");
+const testData = fixture ? await mkdtemp(resolve(tmpdir(), "clinic-e2e-")) : null;
 const port = 4444;
 const driver = spawn("tauri-driver", ["--port", String(port)], {
   stdio: "inherit",
+  env: testData ? { ...process.env, XDG_DATA_HOME: testData } : process.env,
 });
 let driverError;
 driver.on("error", (error) => {
@@ -122,6 +128,7 @@ async function checkApp(binary, heading, verifyScreen) {
         }).then(() => false, (code) => code === "locked");
       `);
       assert.equal(denied, true);
+      if (fixture) await checkClinicFlow(execute, fixture);
     }
     await verifyScreen(execute);
     console.log(`Passed desktop smoke check for ${binary}`);
@@ -160,4 +167,5 @@ try {
   );
 } finally {
   driver.kill();
+  if (testData) await rm(testData, { recursive: true, force: true });
 }
